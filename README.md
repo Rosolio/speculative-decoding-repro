@@ -6,12 +6,12 @@
 
 | 姓名 | 学号 | 负责模块 | 主要提交内容 |
 |---|---|---|---|
-| 张三（待填写） | 20xx（待填写） | 核心算法：拒绝采样验证、修正分布推导 | `specdec/core.py`、`tests/test_core.py` |
-| 李四（待填写） | 20xx（待填写） | 推理引擎：KV Cache 管理、基线/投机解码器 | `specdec/engine.py`、`tests/test_engine.py` |
-| 王五（待填写） | 20xx（待填写） | 实验体系：无损验证、分布检验、加速比测量 | `experiments/`、`results/` |
-| 赵六（待填写） | 20xx（待填写） | 系统集成与文档：demo、README、复现脚本 | `demo.py`、`README.md`、仓库管理 |
+| 韩瑞 | 241250087 | 核心算法：拒绝采样验证、修正分布推导 | `specdec/core.py`、`tests/test_core.py` |
+| 玉单扬 | 241250083 | 推理引擎：KV Cache 管理、基线/投机解码器 | `specdec/engine.py`、`tests/test_engine.py` |
+| 吴雨泽 | 241250085 | 实验体系：无损验证、分布检验、加速比测量 | `experiments/`、`results/` |
+| 邢高锦 | 241250096 | 系统集成与文档：demo、README、复现脚本与仓库管理 | `demo.py`、`README.md` |
 
-> 提交时请替换为真实姓名、学号，并按实际分工调整；建议各成员用自己的账号分别提交各自模块。
+> 建议各成员用自己的 GitHub 账号提交各自负责的模块，便于在提交历史中体现分工；如需调整分工请同步修改本表。
 
 ## 1. 选题背景
 
