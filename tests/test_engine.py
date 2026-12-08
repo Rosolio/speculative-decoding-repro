@@ -1,0 +1,119 @@
+"""引擎层测试。
+
+默认用同 tokenizer 的随机初始化小 GPT-2（本地构建，无需大模型下载）：
+p != q，能真实触发拒绝与 cache 回滚路径。
+"""
+
+import pytest
+import torch
+from transformers import AutoTokenizer, DynamicCache, GPT2Config, GPT2LMHeadModel
+
+from specdec.engine import (
+    ModelPair,
+    crop_cache,
+    generate_baseline,
+    generate_speculative,
+    load_pair,
+)
+
+
+@pytest.fixture(scope="module")
+def random_pair():
+    tokenizer = AutoTokenizer.from_pretrained("gpt2")
+    cfg = GPT2Config(
+        vocab_size=len(tokenizer),
+        n_layer=2,
+        n_head=2,
+        n_embd=64,
+        n_positions=256,
+    )
+    torch.manual_seed(1)
+    draft = GPT2LMHeadModel(cfg).eval()
+    torch.manual_seed(2)
+    target = GPT2LMHeadModel(cfg).eval()
+    for m in (draft, target):
+        m.requires_grad_(False)
+    return ModelPair(
+        draft_model=draft,
+        target_model=target,
+        tokenizer=tokenizer,
+        device=torch.device("cpu"),
+        dtype=torch.float32,
+        draft_name="random-seed-1",
+        target_name="random-seed-2",
+    )
+
+
+def test_crop_cache_matches_fresh_forward(random_pair):
+    """裁剪后的 cache 继续前向，应与从头前向的 logits 一致。"""
+    tok = random_pair.tokenizer
+    ids = tok("The quick brown fox jumps over", return_tensors="pt").input_ids
+    model = random_pair.target_model
+    k = 4
+
+    cache_a = DynamicCache()
+    model(input_ids=ids, past_key_values=cache_a, use_cache=True)
+    crop_cache(cache_a, k)
+
+    cache_b = DynamicCache()
+    nxt = torch.tensor([[100]])
+    model(input_ids=ids[:, :k], past_key_values=cache_b, use_cache=True)
+    logits_b = model(input_ids=nxt, past_key_values=cache_b, use_cache=True).logits
+    logits_a = model(input_ids=nxt, past_key_values=cache_a, use_cache=True).logits
+    assert torch.allclose(logits_a, logits_b, atol=1e-5)
+
+
+def test_greedy_equivalence_with_rejection(random_pair):
+    """贪心模式下投机解码必须逐 token 等价于基线（含拒绝与回滚路径）。"""
+    prompt = "The quick brown fox"
+    max_new = 16
+    base = generate_baseline(random_pair, prompt, max_new, temperature=0.0)
+    for gamma in (1, 2, 3):
+        spec, stats = generate_speculative(
+            random_pair, prompt, max_new, gamma=gamma, temperature=0.0
+        )
+        assert torch.equal(base, spec), f"gamma={gamma} 输出不一致"
+        assert stats.rounds >= 1
+        assert 0 <= stats.accepted <= stats.drafted
+
+
+def test_output_lengths(random_pair):
+    prompt = "Hello"
+    max_new = 10
+    base = generate_baseline(random_pair, prompt, max_new)
+    spec, _ = generate_speculative(random_pair, prompt, max_new, gamma=2)
+    assert base.shape[0] == max_new
+    assert spec.shape[0] == max_new
+
+
+def test_sampling_path_runs(random_pair):
+    """温度采样路径冒烟测试（随机模型下只校验长度与统计合法性）。"""
+    gen = torch.Generator().manual_seed(42)
+    spec, stats = generate_speculative(
+        random_pair,
+        "In the beginning",
+        max_new_tokens=8,
+        gamma=3,
+        temperature=1.0,
+        generator=gen,
+    )
+    assert spec.shape[0] == 8
+    assert 0 <= stats.accepted <= stats.drafted
+    assert stats.rounds * 1 <= 8 <= stats.rounds * 4
+
+
+@pytest.mark.slow
+def test_greedy_equivalence_real_pair():
+    """真实模型对（gpt2 -> gpt2-medium）的贪心无损性验证。"""
+    pair = load_pair(
+        "gpt2",
+        "gpt2-medium",
+        device="auto",
+        dtype="auto",
+        attn="eager",
+    )
+    prompts = ["The capital of France is", "Machine learning models are trained by"]
+    for prompt in prompts:
+        base = generate_baseline(pair, prompt, 32, temperature=0.0)
+        spec, stats = generate_speculative(pair, prompt, 32, gamma=4, temperature=0.0)
+        assert torch.equal(base, spec), f"prompt={prompt!r} 输出不一致"

@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+*.egg-info/
+
+# 系统
+.DS_Store
+*.log
+
+# 实验产物（保留 results 目录和汇总图）
+results/*
+!results/.gitkeep
+
+# 模型权重与缓存（运行时自动下载，绝不入库）
+models/
+*.pt
+*.bin
+*.safetensors
+*.ckpt
+
+# HuggingFace 缓存
+hf_cache/
+.huggingface/
