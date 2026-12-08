@@ -117,3 +117,55 @@ def test_greedy_equivalence_real_pair():
         base = generate_baseline(pair, prompt, 32, temperature=0.0)
         spec, stats = generate_speculative(pair, prompt, 32, gamma=4, temperature=0.0)
         assert torch.equal(base, spec), f"prompt={prompt!r} 输出不一致"
+
+
+def test_first_token_distribution_end_to_end(random_pair):
+    """端到端统计检验：两种解码器首 token 的粗分箱分布都应与 target 分布一致。
+
+    随机模型下 p != q，会真实触发拒绝采样路径；按词表均匀分箱做卡方检验，
+    可捕获拒绝规则/修正分布实现错误导致的分布偏移。
+    """
+    from scipy.stats import chisquare
+
+    prompt = "The quick brown fox"
+    temperature = 1.0
+    trials = 400
+
+    ids = random_pair.tokenizer(prompt, return_tensors="pt").input_ids
+    with torch.no_grad():
+        out = random_pair.target_model(input_ids=ids)
+    probs = torch.softmax(out.logits[0, -1].float() / temperature, dim=-1)
+
+    gen = torch.Generator().manual_seed(123)
+    base_samples = torch.multinomial(probs, trials, replacement=True, generator=gen)
+
+    spec_samples = []
+    for i in range(trials):
+        g = torch.Generator().manual_seed(1000 + i)
+        tok, _ = generate_speculative(
+            random_pair, prompt, 1, gamma=2, temperature=temperature, generator=g
+        )
+        spec_samples.append(int(tok[0]))
+    spec_samples = torch.tensor(spec_samples)
+
+    n_bins = 50
+    vocab = probs.shape[0]
+    bin_size = (vocab + n_bins - 1) // n_bins
+
+    def to_counts(samples):
+        idx = torch.div(samples, bin_size, rounding_mode="floor").clamp(max=n_bins - 1)
+        return torch.bincount(idx, minlength=n_bins).double()
+
+    exp = torch.zeros(n_bins, dtype=torch.double)
+    exp.index_add_(
+        0,
+        torch.div(torch.arange(vocab), bin_size, rounding_mode="floor").clamp(max=n_bins - 1),
+        probs.double(),
+    )
+    exp = exp * (trials / exp.sum())
+
+    for samples in (base_samples, spec_samples):
+        obs = to_counts(samples)
+        obs = obs * (trials / obs.sum())
+        _, p_value = chisquare(obs.numpy(), exp.numpy())
+        assert p_value > 0.001, f"首 token 分布偏移，p={p_value}"

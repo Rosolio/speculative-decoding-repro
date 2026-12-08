@@ -3,8 +3,10 @@ matplotlib>=3.8
 scipy>=1.11
 tqdm>=4.66
 
-# 核心依赖（CUDA 用户建议先按官方指引安装对应 CUDA 版本的 torch）
-torch>=2.3
+# 核心依赖
+# RTX 50 系（Blackwell，如 RTX 5060）需要 CUDA 12.8+ 的官方 torch 轮子，例如：
+#   pip install torch --index-url https://download.pytorch.org/whl/cu128
+torch>=2.7
 transformers>=4.44,<5.0
 
 # 开发/测试
