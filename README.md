@@ -36,7 +36,7 @@
 
 **与原文实验设置的偏差（低算力适配）**
 
-原论文以 T5-XL/XXL 在 WMT En→De 翻译任务上验证；本项目在单卡 RTX 4060（8GB）约束下，改用 Qwen2.5-0.5B/1.5B 与通用英文文本，复现算法的核心性质（无损性、接受率、加速比）及论文的期望加速比公式对照，不追求复现论文的具体翻译指标。
+原论文以 T5-XL/XXL 在 WMT En→De 翻译任务上验证；本项目在单卡消费级 GPU 的低算力约束下，改用 Qwen2.5-0.5B/1.5B 与通用英文文本，复现算法的核心性质（无损性、接受率、加速比）及论文的期望加速比公式对照，不追求复现论文的具体翻译指标。实际运行环境见第 5 节（按实际实验机器填写）。
 
 **明确不做**（超出低算力约束或需要额外训练）
 
@@ -114,12 +114,12 @@
 ### 4.1 安装
 
 ```bash
-# Python >= 3.10；GPU 用户先安装对应 CUDA 版本的 torch（RTX 4060 使用 cu12x 轮子）
+# Python >= 3.10；GPU 用户先安装对应 CUDA 版本的 torch（例如 cu12x 轮子）
 pip install -r requirements.txt
 pip install -e .
 ```
 
-设备与精度自动选择：CUDA → bf16；Apple MPS → fp16；CPU → fp32（可用 `--device` / `--dtype` 覆盖）。RTX 4060（8GB）上默认模型对峰值显存约 5–6GB。
+设备与精度自动选择：CUDA → bf16；Apple MPS → fp16；CPU → fp32（可用 `--device` / `--dtype` 覆盖）。默认模型对（0.5B + 1.5B，bf16）峰值显存约 5–6GB，8GB 级显存的 GPU 即可运行。
 
 首次运行会自动从 HuggingFace 下载模型（不会入库）：
 
@@ -145,13 +145,13 @@ python demo.py --prompt "The capital of France is" \
 ### 4.4 复现实验
 
 ```bash
-# 实验一：贪心无损性（RTX 4060 上约 1-2 分钟）
+# 实验一：贪心无损性
 python -m experiments.run_equivalence_greedy --gamma 4 --max-new-tokens 64
 
-# 实验二：分布等价性（trials 越大检验越稳，300 次约 5 分钟）
+# 实验二：分布等价性（trials 越大检验越稳）
 python -m experiments.run_equivalence_sampling --trials 300
 
-# 实验三：加速比（温度 0.8，γ=1..5，8 条提示词各生成 128 token，约 3-5 分钟）
+# 实验三：加速比（温度 0.8，γ=1..5，8 条提示词各生成 128 token）
 python -m experiments.run_speedup --gammas 1 2 3 4 5 --temperature 0.8 --max-new-tokens 128
 ```
 
@@ -175,7 +175,7 @@ python -m experiments.run_speedup --gammas 1 2 3 4 5 --temperature 0.8 --max-new
 |---|---|---|---|
 | 待填写 | 待填写 | 待填写 | 两解码器首 token 分布均与 target 分布不可区分 |
 
-### 5.3 加速比（RTX 4060 8GB，bf16）
+### 5.3 加速比（实测环境：待填写，如 GPU 型号 / 显存 / 精度 / 软件版本）
 
 | γ | 接受率 α | 基线 tok/s | 投机 tok/s | 实测加速比 | 理论加速比 |
 |---|---|---|---|---|---|

@@ -19,7 +19,7 @@ def resolve_dtype(name: str = "auto", device: torch.device | None = None) -> tor
     if name != "auto":
         return getattr(torch, name)
     if device is not None and device.type == "cuda":
-        return torch.bfloat16  # RTX 4060 (Ada) 支持 bf16
+        return torch.bfloat16  # 现代 NVIDIA GPU（Ampere 及之后）支持 bf16
     if device is not None and device.type == "mps":
         return torch.float16
     return torch.float32
