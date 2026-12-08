@@ -94,14 +94,19 @@ def _cache_len(cache) -> int:
 
 def crop_cache(cache, new_len: int):
     """把 KV cache 截断到前 new_len 个位置，兼容不同 transformers 版本的 Cache API。"""
-    if _cache_len(cache) <= new_len:
+    cur = _cache_len(cache)
+    if cur <= new_len:
         return cache
     crop = getattr(cache, "crop", None)
     if callable(crop):
-        crop(new_len)
-        return cache
+        try:
+            crop(new_len)  # transformers 4.x：保留前 new_len 个位置
+        except ValueError:
+            crop(-(cur - new_len))  # transformers 5.x：负数表示移除该数量的尾部 token
+        if _cache_len(cache) == new_len:
+            return cache
     layers = getattr(cache, "layers", None)
-    if layers:  # transformers>=4.45 的 DynamicLayer
+    if layers:  # 新版 DynamicLayer
         for layer in layers:
             layer.keys = layer.keys[..., :new_len, :]
             layer.values = layer.values[..., :new_len, :]

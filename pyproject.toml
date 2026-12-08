@@ -21,3 +21,8 @@ dev = ["pytest>=8.0"]
 
 [tool.setuptools]
 packages = ["specdec"]
+
+[tool.pytest.ini_options]
+markers = [
+    "slow: 需要下载真实模型（gpt2 / gpt2-medium）的慢测试，使用 --run-slow 开启",
+]

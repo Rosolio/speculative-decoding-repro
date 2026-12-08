@@ -24,12 +24,15 @@ def test_adjusted_distribution_normalized():
 
 
 def test_accept_all_when_p_equals_q():
-    p = torch.tensor([[0.2, 0.5, 0.3]])
-    draft = torch.tensor([0, 1, 2])
-    for tok in draft:
-        n, dist = speculative_verify(p, p, torch.tensor([tok]), torch.rand(1))
+    p_row = torch.tensor([0.2, 0.5, 0.3])
+    p_dists = p_row.unsqueeze(0).repeat(2, 1)  # gamma=1: p_1, p_2
+    q_dists = p_row.unsqueeze(0)  # gamma=1: q_1
+    for tok in range(3):
+        n, dist = speculative_verify(
+            p_dists, q_dists, torch.tensor([tok]), torch.rand(1)
+        )
         assert n == 1
-        assert torch.allclose(dist, p[0])
+        assert torch.allclose(dist, p_row)
 
 
 def test_reject_when_draft_prob_zero_in_target():
