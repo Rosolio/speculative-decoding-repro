@@ -19,19 +19,24 @@
 
 **投机解码（Speculative Decoding）** 的思想：用一个廉价的小模型（draft model）先"猜"出 γ 个候选 token，再用大模型（target model）**一次并行前向**同时验证全部候选。由于大模型验证 γ+1 个位置的耗时与生成 1 个 token 几乎相同，只要猜中的比例足够高，就能成倍减少大模型的前向次数，同时**不改变输出分布（lossless）**。
 
-本项目从零复现以下两篇论文提出的算法（不调用任何现成投机解码实现）：
+本项目**以一篇论文为主复现对象**：
 
-- Leviathan et al., *Fast Inference from Transformers via Speculative Decoding*, ICML 2023. https://arxiv.org/abs/2211.17192
-- Chen et al., *Accelerating Large Language Model Decoding with Speculative Sampling*, 2023. https://arxiv.org/abs/2302.01318
+- **主复现论文**：Leviathan et al., *Fast Inference from Transformers via Speculative Decoding*, ICML 2023. https://arxiv.org/abs/2211.17192
+
+该算法由 Chen et al., *Accelerating Large Language Model Decoding with Speculative Sampling*, 2023（https://arxiv.org/abs/2302.01318 ）在同期独立提出，两文的核心流程（draft 起草 → target 并行验证 → 接受/拒绝规则）一致，实现上为同一套算法。本项目以 Leviathan 的 Algorithm 1 为实现与验证主线，Chen 作为算法共同来源在推导处一并引用；全部代码从零实现，不调用任何现成投机解码库。
 
 ## 2. 复现目标与边界
 
 **复现内容**
 
-1. 逐条实现论文 Algorithm 1：draft 起草 → target 并行验证 → 按 `min(1, p/q)` 概率接受 → 拒绝时从 `norm(max(0, p−q))` 重采样；
+1. 逐条实现 Leviathan et al. 的 Algorithm 1：draft 起草 → target 并行验证 → 按 `min(1, p/q)` 概率接受 → 拒绝时从 `norm(max(0, p−q))` 重采样；
 2. 从零实现带 KV Cache 的标准自回归解码器作为对照组；
 3. 实现投机解码正确的 **KV Cache 回滚**（部分接受时裁剪缓存）；
 4. 完整实验体系：贪心无损性验证、采样分布等价性检验（卡方）、加速比与接受率测量、理论公式对照。
+
+**与原文实验设置的偏差（低算力适配）**
+
+原论文以 T5-XL/XXL 在 WMT En→De 翻译任务上验证；本项目在单卡 RTX 4060（8GB）约束下，改用 Qwen2.5-0.5B/1.5B 与通用英文文本，复现算法的核心性质（无损性、接受率、加速比）及论文的期望加速比公式对照，不追求复现论文的具体翻译指标。
 
 **明确不做**（超出低算力约束或需要额外训练）
 
@@ -192,8 +197,8 @@ python -m experiments.run_speedup --gammas 1 2 3 4 5 --temperature 0.8 --max-new
 
 ## 7. 参考资料
 
-1. Yaniv Leviathan, Matan Kalman, Yossi Matias. *Fast Inference from Transformers via Speculative Decoding*. ICML 2023. https://arxiv.org/abs/2211.17192
-2. Charlie Chen, Sebastian Borgeaud, Geoffrey Irving, Jean-Baptiste Lespiau, Laurent Sifre, John Jumper. *Accelerating Large Language Model Decoding with Speculative Sampling*. 2023. https://arxiv.org/abs/2302.01318
+1. （主复现论文）Yaniv Leviathan, Matan Kalman, Yossi Matias. *Fast Inference from Transformers via Speculative Decoding*. ICML 2023. https://arxiv.org/abs/2211.17192
+2. （同期独立提出，算法共同来源）Charlie Chen, Sebastian Borgeaud, Geoffrey Irving, Jean-Baptiste Lespiau, Laurent Sifre, John Jumper. *Accelerating Large Language Model Decoding with Speculative Sampling*. 2023. https://arxiv.org/abs/2302.01318
 3. Xiaoxuan Liu et al. *SpecInfer: Accelerating Generative LLM Serving with Tree-based Speculative Inference and Verification*. 2023. https://arxiv.org/abs/2305.09781 （树形草稿扩展，未复现，作为相关工作）
 4. Tianle Cai et al. *Medusa: Simple LLM Inference Acceleration Framework with Multiple Decoding Heads*. 2024. https://arxiv.org/abs/2401.10774 （需训练额外头，未复现，作为相关工作）
 5. HuggingFace Transformers 文档：Assisted Generation（参考实现，本项目未调用其投机解码功能）. https://huggingface.co/docs/transformers/main/en/assisted_decoding
