@@ -28,10 +28,10 @@ def sample_baseline_first_token(pair, prompt, temperature, trials, seed):
     logits = out.logits[0, -1].float()
     probs = torch.softmax(logits / temperature, dim=-1)
     gen = make_generator(pair.device, seed)
-    if gen.device == probs.device:
-        samples = torch.multinomial(probs.unsqueeze(0), trials, replacement=True, generator=gen)
-    else:
-        samples = torch.multinomial(probs.cpu().unsqueeze(0), trials, replacement=True, generator=gen)
+    # cuda 和 cuda:0 可能指向同一设备但比较不相等。让输入跟随生成器。
+    samples = torch.multinomial(
+        probs.to(gen.device).unsqueeze(0), trials, replacement=True, generator=gen
+    )
     return samples[0].tolist(), probs
 
 

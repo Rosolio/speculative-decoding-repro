@@ -6,6 +6,7 @@
 
 import argparse
 import time
+from functools import partial
 
 import torch
 
@@ -33,6 +34,8 @@ def main() -> None:
     parser.add_argument("--device", default="auto")
     parser.add_argument("--dtype", default="auto")
     parser.add_argument("--attn", default="sdpa")
+    parser.add_argument("--cuda-graphs", action="store_true",
+                        help="Qwen2 单卡推理，使用静态 KV 缓存和 CUDA Graphs")
     parser.add_argument(
         "--check-equivalence",
         action="store_true",
@@ -44,17 +47,32 @@ def main() -> None:
     print(f"设备: {pair.device}, 精度: {pair.dtype}")
     print(f"draft={args.draft}\ntarget={args.target}\n")
 
+    if args.cuda_graphs:
+        from specdec.graph import GraphDecoder
+
+        prompt_len = len(pair.tokenizer.encode(args.prompt))
+        capacity = max(192, prompt_len + max(32, args.max_new_tokens), args.gamma + 1)
+        decoder, setup = timed(lambda: GraphDecoder(pair, capacity, args.gamma), pair.device)
+        baseline = decoder.baseline
+        speculative = decoder.speculative
+        print(f"建图与初始化耗时 {setup:.2f}s，以下计时不含建图和预热。")
+        baseline(args.prompt, 8, args.temperature, make_generator(pair.device, args.seed))
+        speculative(args.prompt, 8, args.gamma, args.temperature, make_generator(pair.device, args.seed))
+    else:
+        baseline = partial(generate_baseline, pair)
+        speculative = partial(generate_speculative, pair)
+
     base_gen = make_generator(pair.device, args.seed)
     spec_gen = make_generator(pair.device, args.seed)
     (base_tokens, base_t) = timed(
-        lambda: generate_baseline(
-            pair, args.prompt, args.max_new_tokens, args.temperature, base_gen
+        lambda: baseline(
+            args.prompt, args.max_new_tokens, args.temperature, base_gen
         ),
         pair.device,
     )
     (spec_tokens, stats), spec_t = timed(
-        lambda: generate_speculative(
-            pair, args.prompt, args.max_new_tokens, args.gamma, args.temperature, spec_gen
+        lambda: speculative(
+            args.prompt, args.max_new_tokens, args.gamma, args.temperature, spec_gen
         ),
         pair.device,
     )
@@ -79,9 +97,9 @@ def main() -> None:
 
     if args.check_equivalence:
         print("-" * 70)
-        base_g = generate_baseline(pair, args.prompt, 32, temperature=0.0)
-        spec_g, _ = generate_speculative(
-            pair, args.prompt, 32, gamma=args.gamma, temperature=0.0
+        base_g = baseline(args.prompt, 32, temperature=0.0)
+        spec_g, _ = speculative(
+            args.prompt, 32, gamma=args.gamma, temperature=0.0
         )
         ok = torch.equal(base_g, spec_g)
         print(f"贪心无损性检查（32 token）: {'PASS' if ok else 'FAIL'}")

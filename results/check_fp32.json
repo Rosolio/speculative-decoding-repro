@@ -1,0 +1,57 @@
+{
+  "mode": "fp32",
+  "complete": true,
+  "rows": [
+    {
+      "prompt": "The capital of France is",
+      "comparison": {
+        "match": true
+      }
+    },
+    {
+      "prompt": "Once upon a time, in a small village by the sea,",
+      "comparison": {
+        "match": true
+      }
+    },
+    {
+      "prompt": "The theory of general relativity describes how",
+      "comparison": {
+        "match": true
+      }
+    },
+    {
+      "prompt": "To make a perfect cup of coffee, you should",
+      "comparison": {
+        "match": true
+      }
+    },
+    {
+      "prompt": "Machine learning models are trained by",
+      "comparison": {
+        "match": true
+      }
+    },
+    {
+      "prompt": "In a surprising discovery, scientists found that",
+      "comparison": {
+        "match": true
+      }
+    },
+    {
+      "prompt": "Climate change is one of the most pressing challenges of our time.",
+      "comparison": {
+        "match": true
+      }
+    },
+    {
+      "prompt": "The quick brown fox jumps over the lazy dog.",
+      "comparison": {
+        "match": true
+      }
+    }
+  ],
+  "draft_device": "cpu",
+  "target_device": "cuda:0",
+  "dtype": "torch.float32"
+}

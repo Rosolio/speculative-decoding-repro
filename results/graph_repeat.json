@@ -1,0 +1,472 @@
+{
+  "config": {
+    "draft": "Qwen/Qwen2.5-0.5B",
+    "target": "Qwen/Qwen2.5-1.5B",
+    "gammas": [
+      2
+    ],
+    "max_new_tokens": 128,
+    "temperature": 0.8,
+    "num_prompts": 8,
+    "seed": 0,
+    "repeats": 3,
+    "check_gamma": 2,
+    "trials": 300,
+    "out": "results/graph_repeat.json"
+  },
+  "device": "NVIDIA GeForce RTX 5060",
+  "dtype": "torch.bfloat16",
+  "torch": "2.11.0+cu128",
+  "capacity": 192,
+  "graph_setup_s": 15.786402699999599,
+  "summary": [
+    {
+      "gamma": 0,
+      "tok_s": 80.54544578825003,
+      "speedup": 1.0,
+      "seconds": 38.139958999992814,
+      "acceptance_mean": null
+    },
+    {
+      "gamma": 2,
+      "tok_s": 96.20742260181892,
+      "speedup": 1.194448943205845,
+      "seconds": 31.931008200004726,
+      "acceptance_mean": 0.6815496240492632
+    }
+  ],
+  "per_run": [
+    {
+      "repeat": 0,
+      "prompt": "The capital of France is",
+      "gamma": 0,
+      "seconds": 1.5142712999986543,
+      "stats": null
+    },
+    {
+      "repeat": 0,
+      "prompt": "The capital of France is",
+      "gamma": 2,
+      "seconds": 1.2403226000024006,
+      "stats": {
+        "rounds": 50,
+        "drafted": 99,
+        "accepted": 78
+      }
+    },
+    {
+      "repeat": 0,
+      "prompt": "Once upon a time, in a small village by the sea,",
+      "gamma": 2,
+      "seconds": 1.3793163000009372,
+      "stats": {
+        "rounds": 58,
+        "drafted": 116,
+        "accepted": 70
+      }
+    },
+    {
+      "repeat": 0,
+      "prompt": "Once upon a time, in a small village by the sea,",
+      "gamma": 0,
+      "seconds": 1.5662102000023879,
+      "stats": null
+    },
+    {
+      "repeat": 0,
+      "prompt": "The theory of general relativity describes how",
+      "gamma": 0,
+      "seconds": 1.565524400000868,
+      "stats": null
+    },
+    {
+      "repeat": 0,
+      "prompt": "The theory of general relativity describes how",
+      "gamma": 2,
+      "seconds": 1.1773395000018354,
+      "stats": {
+        "rounds": 49,
+        "drafted": 98,
+        "accepted": 80
+      }
+    },
+    {
+      "repeat": 0,
+      "prompt": "To make a perfect cup of coffee, you should",
+      "gamma": 2,
+      "seconds": 1.3009185999981128,
+      "stats": {
+        "rounds": 53,
+        "drafted": 106,
+        "accepted": 76
+      }
+    },
+    {
+      "repeat": 0,
+      "prompt": "To make a perfect cup of coffee, you should",
+      "gamma": 0,
+      "seconds": 1.5263383999990765,
+      "stats": null
+    },
+    {
+      "repeat": 0,
+      "prompt": "Machine learning models are trained by",
+      "gamma": 0,
+      "seconds": 1.5861339999974007,
+      "stats": null
+    },
+    {
+      "repeat": 0,
+      "prompt": "Machine learning models are trained by",
+      "gamma": 2,
+      "seconds": 1.2561949000009918,
+      "stats": {
+        "rounds": 54,
+        "drafted": 108,
+        "accepted": 75
+      }
+    },
+    {
+      "repeat": 0,
+      "prompt": "In a surprising discovery, scientists found that",
+      "gamma": 2,
+      "seconds": 1.469429400000081,
+      "stats": {
+        "rounds": 59,
+        "drafted": 117,
+        "accepted": 70
+      }
+    },
+    {
+      "repeat": 0,
+      "prompt": "In a surprising discovery, scientists found that",
+      "gamma": 0,
+      "seconds": 1.516159400001925,
+      "stats": null
+    },
+    {
+      "repeat": 0,
+      "prompt": "Climate change is one of the most pressing challenges of our time.",
+      "gamma": 0,
+      "seconds": 1.6356902000006812,
+      "stats": null
+    },
+    {
+      "repeat": 0,
+      "prompt": "Climate change is one of the most pressing challenges of our time.",
+      "gamma": 2,
+      "seconds": 1.3099812000000384,
+      "stats": {
+        "rounds": 57,
+        "drafted": 114,
+        "accepted": 72
+      }
+    },
+    {
+      "repeat": 0,
+      "prompt": "The quick brown fox jumps over the lazy dog.",
+      "gamma": 2,
+      "seconds": 1.4724948000002769,
+      "stats": {
+        "rounds": 58,
+        "drafted": 116,
+        "accepted": 70
+      }
+    },
+    {
+      "repeat": 0,
+      "prompt": "The quick brown fox jumps over the lazy dog.",
+      "gamma": 0,
+      "seconds": 1.5184640000006766,
+      "stats": null
+    },
+    {
+      "repeat": 1,
+      "prompt": "The capital of France is",
+      "gamma": 2,
+      "seconds": 1.2419449999979406,
+      "stats": {
+        "rounds": 50,
+        "drafted": 99,
+        "accepted": 78
+      }
+    },
+    {
+      "repeat": 1,
+      "prompt": "The capital of France is",
+      "gamma": 0,
+      "seconds": 1.5193384999984119,
+      "stats": null
+    },
+    {
+      "repeat": 1,
+      "prompt": "Once upon a time, in a small village by the sea,",
+      "gamma": 0,
+      "seconds": 1.6409051999980875,
+      "stats": null
+    },
+    {
+      "repeat": 1,
+      "prompt": "Once upon a time, in a small village by the sea,",
+      "gamma": 2,
+      "seconds": 1.3237671999995655,
+      "stats": {
+        "rounds": 58,
+        "drafted": 116,
+        "accepted": 70
+      }
+    },
+    {
+      "repeat": 1,
+      "prompt": "The theory of general relativity describes how",
+      "gamma": 2,
+      "seconds": 1.2167989000008674,
+      "stats": {
+        "rounds": 49,
+        "drafted": 98,
+        "accepted": 80
+      }
+    },
+    {
+      "repeat": 1,
+      "prompt": "The theory of general relativity describes how",
+      "gamma": 0,
+      "seconds": 1.5140372999994725,
+      "stats": null
+    },
+    {
+      "repeat": 1,
+      "prompt": "To make a perfect cup of coffee, you should",
+      "gamma": 0,
+      "seconds": 1.6190347999981896,
+      "stats": null
+    },
+    {
+      "repeat": 1,
+      "prompt": "To make a perfect cup of coffee, you should",
+      "gamma": 2,
+      "seconds": 1.2258726000000024,
+      "stats": {
+        "rounds": 53,
+        "drafted": 106,
+        "accepted": 76
+      }
+    },
+    {
+      "repeat": 1,
+      "prompt": "Machine learning models are trained by",
+      "gamma": 2,
+      "seconds": 1.323429500000202,
+      "stats": {
+        "rounds": 54,
+        "drafted": 108,
+        "accepted": 75
+      }
+    },
+    {
+      "repeat": 1,
+      "prompt": "Machine learning models are trained by",
+      "gamma": 0,
+      "seconds": 1.5543914999980188,
+      "stats": null
+    },
+    {
+      "repeat": 1,
+      "prompt": "In a surprising discovery, scientists found that",
+      "gamma": 0,
+      "seconds": 1.5915170000007492,
+      "stats": null
+    },
+    {
+      "repeat": 1,
+      "prompt": "In a surprising discovery, scientists found that",
+      "gamma": 2,
+      "seconds": 1.383785900001385,
+      "stats": {
+        "rounds": 59,
+        "drafted": 117,
+        "accepted": 70
+      }
+    },
+    {
+      "repeat": 1,
+      "prompt": "Climate change is one of the most pressing challenges of our time.",
+      "gamma": 2,
+      "seconds": 1.3661606999994547,
+      "stats": {
+        "rounds": 57,
+        "drafted": 114,
+        "accepted": 72
+      }
+    },
+    {
+      "repeat": 1,
+      "prompt": "Climate change is one of the most pressing challenges of our time.",
+      "gamma": 0,
+      "seconds": 1.5701731000008294,
+      "stats": null
+    },
+    {
+      "repeat": 1,
+      "prompt": "The quick brown fox jumps over the lazy dog.",
+      "gamma": 0,
+      "seconds": 1.5852460000023711,
+      "stats": null
+    },
+    {
+      "repeat": 1,
+      "prompt": "The quick brown fox jumps over the lazy dog.",
+      "gamma": 2,
+      "seconds": 1.3884302000005846,
+      "stats": {
+        "rounds": 58,
+        "drafted": 116,
+        "accepted": 70
+      }
+    },
+    {
+      "repeat": 2,
+      "prompt": "The capital of France is",
+      "gamma": 0,
+      "seconds": 1.5831634999995003,
+      "stats": null
+    },
+    {
+      "repeat": 2,
+      "prompt": "The capital of France is",
+      "gamma": 2,
+      "seconds": 1.2136062999998103,
+      "stats": {
+        "rounds": 50,
+        "drafted": 99,
+        "accepted": 78
+      }
+    },
+    {
+      "repeat": 2,
+      "prompt": "Once upon a time, in a small village by the sea,",
+      "gamma": 2,
+      "seconds": 1.3760180999997829,
+      "stats": {
+        "rounds": 58,
+        "drafted": 116,
+        "accepted": 70
+      }
+    },
+    {
+      "repeat": 2,
+      "prompt": "Once upon a time, in a small village by the sea,",
+      "gamma": 0,
+      "seconds": 1.6095894999998563,
+      "stats": null
+    },
+    {
+      "repeat": 2,
+      "prompt": "The theory of general relativity describes how",
+      "gamma": 0,
+      "seconds": 1.5531663999972807,
+      "stats": null
+    },
+    {
+      "repeat": 2,
+      "prompt": "The theory of general relativity describes how",
+      "gamma": 2,
+      "seconds": 1.2167158999982348,
+      "stats": {
+        "rounds": 49,
+        "drafted": 98,
+        "accepted": 80
+      }
+    },
+    {
+      "repeat": 2,
+      "prompt": "To make a perfect cup of coffee, you should",
+      "gamma": 2,
+      "seconds": 1.1909068000022671,
+      "stats": {
+        "rounds": 53,
+        "drafted": 106,
+        "accepted": 76
+      }
+    },
+    {
+      "repeat": 2,
+      "prompt": "To make a perfect cup of coffee, you should",
+      "gamma": 0,
+      "seconds": 1.6481314999982715,
+      "stats": null
+    },
+    {
+      "repeat": 2,
+      "prompt": "Machine learning models are trained by",
+      "gamma": 0,
+      "seconds": 1.6576568999989831,
+      "stats": null
+    },
+    {
+      "repeat": 2,
+      "prompt": "Machine learning models are trained by",
+      "gamma": 2,
+      "seconds": 1.4037160999978369,
+      "stats": {
+        "rounds": 54,
+        "drafted": 108,
+        "accepted": 75
+      }
+    },
+    {
+      "repeat": 2,
+      "prompt": "In a surprising discovery, scientists found that",
+      "gamma": 2,
+      "seconds": 1.5042760000033013,
+      "stats": {
+        "rounds": 59,
+        "drafted": 117,
+        "accepted": 70
+      }
+    },
+    {
+      "repeat": 2,
+      "prompt": "In a surprising discovery, scientists found that",
+      "gamma": 0,
+      "seconds": 1.7002409000015177,
+      "stats": null
+    },
+    {
+      "repeat": 2,
+      "prompt": "Climate change is one of the most pressing challenges of our time.",
+      "gamma": 0,
+      "seconds": 1.6766638000008243,
+      "stats": null
+    },
+    {
+      "repeat": 2,
+      "prompt": "Climate change is one of the most pressing challenges of our time.",
+      "gamma": 2,
+      "seconds": 1.458888000001025,
+      "stats": {
+        "rounds": 57,
+        "drafted": 114,
+        "accepted": 72
+      }
+    },
+    {
+      "repeat": 2,
+      "prompt": "The quick brown fox jumps over the lazy dog.",
+      "gamma": 2,
+      "seconds": 1.4906936999977916,
+      "stats": {
+        "rounds": 58,
+        "drafted": 116,
+        "accepted": 70
+      }
+    },
+    {
+      "repeat": 2,
+      "prompt": "The quick brown fox jumps over the lazy dog.",
+      "gamma": 0,
+      "seconds": 1.68791119999878,
+      "stats": null
+    }
+  ]
+}

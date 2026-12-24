@@ -1,0 +1,243 @@
+{
+  "device": "NVIDIA GeForce RTX 5060",
+  "dtype": "torch.bfloat16",
+  "draft": "Qwen/Qwen2.5-0.5B",
+  "target": "Qwen/Qwen2.5-1.5B",
+  "torch": "2.11.0+cu128",
+  "transformers": "4.57.6",
+  "gamma": 2,
+  "seed": 0,
+  "trials": 300,
+  "temperature": 0.8,
+  "greedy_tokens": 64,
+  "greedy": [
+    {
+      "prompt": "The capital of France is",
+      "graph_base_vs_spec": {
+        "match": true
+      },
+      "eager_base_vs_graph_base": {
+        "match": true
+      },
+      "eager_base_vs_graph_spec": {
+        "match": true
+      },
+      "stats": {
+        "rounds": 24,
+        "drafted": 47,
+        "accepted": 41
+      }
+    },
+    {
+      "prompt": "Once upon a time, in a small village by the sea,",
+      "graph_base_vs_spec": {
+        "match": false,
+        "position": 37,
+        "left": 511,
+        "right": 11
+      },
+      "eager_base_vs_graph_base": {
+        "match": false,
+        "position": 41,
+        "left": 2932,
+        "right": 1084
+      },
+      "eager_base_vs_graph_spec": {
+        "match": false,
+        "position": 37,
+        "left": 511,
+        "right": 11
+      },
+      "stats": {
+        "rounds": 29,
+        "drafted": 58,
+        "accepted": 36
+      }
+    },
+    {
+      "prompt": "The theory of general relativity describes how",
+      "graph_base_vs_spec": {
+        "match": false,
+        "position": 3,
+        "left": 11,
+        "right": 13
+      },
+      "eager_base_vs_graph_base": {
+        "match": false,
+        "position": 3,
+        "left": 13,
+        "right": 11
+      },
+      "eager_base_vs_graph_spec": {
+        "match": true
+      },
+      "stats": {
+        "rounds": 27,
+        "drafted": 53,
+        "accepted": 38
+      }
+    },
+    {
+      "prompt": "To make a perfect cup of coffee, you should",
+      "graph_base_vs_spec": {
+        "match": true
+      },
+      "eager_base_vs_graph_base": {
+        "match": true
+      },
+      "eager_base_vs_graph_spec": {
+        "match": true
+      },
+      "stats": {
+        "rounds": 29,
+        "drafted": 57,
+        "accepted": 36
+      }
+    },
+    {
+      "prompt": "Machine learning models are trained by",
+      "graph_base_vs_spec": {
+        "match": false,
+        "position": 52,
+        "left": 576,
+        "right": 1096
+      },
+      "eager_base_vs_graph_base": {
+        "match": false,
+        "position": 18,
+        "left": 11,
+        "right": 311
+      },
+      "eager_base_vs_graph_spec": {
+        "match": false,
+        "position": 18,
+        "left": 11,
+        "right": 311
+      },
+      "stats": {
+        "rounds": 24,
+        "drafted": 48,
+        "accepted": 41
+      }
+    },
+    {
+      "prompt": "In a surprising discovery, scientists found that",
+      "graph_base_vs_spec": {
+        "match": false,
+        "position": 43,
+        "left": 17280,
+        "right": 12460
+      },
+      "eager_base_vs_graph_base": {
+        "match": true
+      },
+      "eager_base_vs_graph_spec": {
+        "match": false,
+        "position": 43,
+        "left": 17280,
+        "right": 12460
+      },
+      "stats": {
+        "rounds": 29,
+        "drafted": 58,
+        "accepted": 36
+      }
+    },
+    {
+      "prompt": "Climate change is one of the most pressing challenges of our time.",
+      "graph_base_vs_spec": {
+        "match": true
+      },
+      "eager_base_vs_graph_base": {
+        "match": false,
+        "position": 30,
+        "left": 389,
+        "right": 429
+      },
+      "eager_base_vs_graph_spec": {
+        "match": false,
+        "position": 30,
+        "left": 389,
+        "right": 429
+      },
+      "stats": {
+        "rounds": 27,
+        "drafted": 54,
+        "accepted": 37
+      }
+    },
+    {
+      "prompt": "The quick brown fox jumps over the lazy dog.",
+      "graph_base_vs_spec": {
+        "match": true
+      },
+      "eager_base_vs_graph_base": {
+        "match": true
+      },
+      "eager_base_vs_graph_spec": {
+        "match": true
+      },
+      "stats": {
+        "rounds": 27,
+        "drafted": 54,
+        "accepted": 38
+      }
+    }
+  ],
+  "sampling": [
+    {
+      "prompt": "The capital of France is",
+      "bins": 13,
+      "chi2_spec_vs_target": 13.05,
+      "p_value_spec_vs_target": 0.3654,
+      "chi2_baseline_vs_target": 11.692,
+      "p_value_baseline_vs_target": 0.4707,
+      "pass": true
+    },
+    {
+      "prompt": "Once upon a time, in a small village by the sea,",
+      "bins": 4,
+      "chi2_spec_vs_target": 3.53,
+      "p_value_spec_vs_target": 0.3169,
+      "chi2_baseline_vs_target": 4.039,
+      "p_value_baseline_vs_target": 0.2573,
+      "pass": true
+    },
+    {
+      "prompt": "The theory of general relativity describes how",
+      "bins": 9,
+      "chi2_spec_vs_target": 16.855,
+      "p_value_spec_vs_target": 0.0317,
+      "chi2_baseline_vs_target": 13.279,
+      "p_value_baseline_vs_target": 0.1026,
+      "pass": true
+    }
+  ],
+  "complete": true,
+  "rollback": {
+    "draft": [
+      {
+        "width": 1,
+        "exact": true,
+        "max_error": 0.0
+      },
+      {
+        "width": 2,
+        "exact": true,
+        "max_error": 0.0
+      }
+    ],
+    "target": [
+      {
+        "width": 1,
+        "exact": true,
+        "max_error": 0.0
+      },
+      {
+        "width": 2,
+        "exact": true,
+        "max_error": 0.0
+      }
+    ]
+  }
+}

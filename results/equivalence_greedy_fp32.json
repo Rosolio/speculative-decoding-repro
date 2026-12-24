@@ -1,0 +1,66 @@
+[
+  {
+    "prompt": "The capital of France is",
+    "match": true,
+    "accepted": 50,
+    "drafted": 59,
+    "acceptance_rate": 0.8475,
+    "rounds": 15
+  },
+  {
+    "prompt": "Once upon a time, in a small village by the sea,",
+    "match": true,
+    "accepted": 47,
+    "drafted": 70,
+    "acceptance_rate": 0.6714,
+    "rounds": 18
+  },
+  {
+    "prompt": "The theory of general relativity describes how",
+    "match": true,
+    "accepted": 44,
+    "drafted": 82,
+    "acceptance_rate": 0.5366,
+    "rounds": 21
+  },
+  {
+    "prompt": "To make a perfect cup of coffee, you should",
+    "match": true,
+    "accepted": 46,
+    "drafted": 76,
+    "acceptance_rate": 0.6053,
+    "rounds": 19
+  },
+  {
+    "prompt": "Machine learning models are trained by",
+    "match": true,
+    "accepted": 45,
+    "drafted": 76,
+    "acceptance_rate": 0.5921,
+    "rounds": 19
+  },
+  {
+    "prompt": "In a surprising discovery, scientists found that",
+    "match": true,
+    "accepted": 45,
+    "drafted": 78,
+    "acceptance_rate": 0.5769,
+    "rounds": 20
+  },
+  {
+    "prompt": "Climate change is one of the most pressing challenges of our time.",
+    "match": true,
+    "accepted": 47,
+    "drafted": 69,
+    "acceptance_rate": 0.6812,
+    "rounds": 18
+  },
+  {
+    "prompt": "The quick brown fox jumps over the lazy dog.",
+    "match": true,
+    "accepted": 48,
+    "drafted": 64,
+    "acceptance_rate": 0.75,
+    "rounds": 16
+  }
+]

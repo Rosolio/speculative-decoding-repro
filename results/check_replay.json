@@ -1,0 +1,109 @@
+{
+  "mode": "replay",
+  "complete": true,
+  "rows": [
+    {
+      "prompt": "The capital of France is",
+      "padded_slots": 7,
+      "grouped_replay": {
+        "match": true
+      },
+      "grouped_vs_serial": {
+        "match": true
+      },
+      "serial_mismatch_count": 0
+    },
+    {
+      "prompt": "Once upon a time, in a small village by the sea,",
+      "padded_slots": 23,
+      "grouped_replay": {
+        "match": true
+      },
+      "grouped_vs_serial": {
+        "match": false,
+        "position": 47,
+        "left": 26400,
+        "right": 9906
+      },
+      "serial_mismatch_count": 1
+    },
+    {
+      "prompt": "The theory of general relativity describes how",
+      "padded_slots": 16,
+      "grouped_replay": {
+        "match": true
+      },
+      "grouped_vs_serial": {
+        "match": true
+      },
+      "serial_mismatch_count": 0
+    },
+    {
+      "prompt": "To make a perfect cup of coffee, you should",
+      "padded_slots": 22,
+      "grouped_replay": {
+        "match": true
+      },
+      "grouped_vs_serial": {
+        "match": true
+      },
+      "serial_mismatch_count": 0
+    },
+    {
+      "prompt": "Machine learning models are trained by",
+      "padded_slots": 8,
+      "grouped_replay": {
+        "match": true
+      },
+      "grouped_vs_serial": {
+        "match": false,
+        "position": 29,
+        "left": 8651,
+        "right": 501
+      },
+      "serial_mismatch_count": 3
+    },
+    {
+      "prompt": "In a surprising discovery, scientists found that",
+      "padded_slots": 23,
+      "grouped_replay": {
+        "match": true
+      },
+      "grouped_vs_serial": {
+        "match": false,
+        "position": 43,
+        "left": 12460,
+        "right": 17280
+      },
+      "serial_mismatch_count": 2
+    },
+    {
+      "prompt": "Climate change is one of the most pressing challenges of our time.",
+      "padded_slots": 17,
+      "grouped_replay": {
+        "match": true
+      },
+      "grouped_vs_serial": {
+        "match": false,
+        "position": 30,
+        "left": 429,
+        "right": 389
+      },
+      "serial_mismatch_count": 1
+    },
+    {
+      "prompt": "The quick brown fox jumps over the lazy dog.",
+      "padded_slots": 17,
+      "grouped_replay": {
+        "match": true
+      },
+      "grouped_vs_serial": {
+        "match": true
+      },
+      "serial_mismatch_count": 0
+    }
+  ],
+  "draft_device": "cuda:0",
+  "target_device": "cuda:0",
+  "dtype": "torch.bfloat16"
+}

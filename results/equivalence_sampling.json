@@ -1,0 +1,29 @@
+[
+  {
+    "prompt": "The capital of France is",
+    "bins": 13,
+    "chi2_spec_vs_target": 18.4,
+    "p_value_spec_vs_target": 0.1041,
+    "chi2_baseline_vs_target": 15.438,
+    "p_value_baseline_vs_target": 0.2183,
+    "pass": true
+  },
+  {
+    "prompt": "Once upon a time, in a small village by the sea,",
+    "bins": 4,
+    "chi2_spec_vs_target": 4.402,
+    "p_value_spec_vs_target": 0.2212,
+    "chi2_baseline_vs_target": 1.768,
+    "p_value_baseline_vs_target": 0.6218,
+    "pass": true
+  },
+  {
+    "prompt": "The theory of general relativity describes how",
+    "bins": 9,
+    "chi2_spec_vs_target": 7.013,
+    "p_value_spec_vs_target": 0.5352,
+    "chi2_baseline_vs_target": 14.599,
+    "p_value_baseline_vs_target": 0.0674,
+    "pass": true
+  }
+]

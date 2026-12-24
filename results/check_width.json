@@ -1,0 +1,109 @@
+{
+  "mode": "width",
+  "complete": true,
+  "rows": [
+    {
+      "prompt": "The capital of France is",
+      "comparison": {
+        "match": true
+      }
+    },
+    {
+      "prompt": "Once upon a time, in a small village by the sea,",
+      "comparison": {
+        "match": false,
+        "position": 37,
+        "left": 511,
+        "right": 11
+      },
+      "width_probe": {
+        "1": {
+          "token": 511,
+          "margin": 0.125
+        },
+        "3": {
+          "token": 511,
+          "margin": 0.125
+        }
+      }
+    },
+    {
+      "prompt": "The theory of general relativity describes how",
+      "comparison": {
+        "match": false,
+        "position": 3,
+        "left": 11,
+        "right": 13
+      },
+      "width_probe": {
+        "1": {
+          "token": 11,
+          "margin": 0.0
+        },
+        "3": {
+          "token": 11,
+          "margin": 0.0
+        }
+      }
+    },
+    {
+      "prompt": "To make a perfect cup of coffee, you should",
+      "comparison": {
+        "match": true
+      }
+    },
+    {
+      "prompt": "Machine learning models are trained by",
+      "comparison": {
+        "match": false,
+        "position": 52,
+        "left": 576,
+        "right": 1096
+      },
+      "width_probe": {
+        "1": {
+          "token": 576,
+          "margin": 0.0
+        },
+        "3": {
+          "token": 576,
+          "margin": 0.0
+        }
+      }
+    },
+    {
+      "prompt": "In a surprising discovery, scientists found that",
+      "comparison": {
+        "match": false,
+        "position": 43,
+        "left": 17280,
+        "right": 12460
+      },
+      "width_probe": {
+        "1": {
+          "token": 17280,
+          "margin": 0.125
+        },
+        "3": {
+          "token": 17280,
+          "margin": 0.125
+        }
+      }
+    },
+    {
+      "prompt": "Climate change is one of the most pressing challenges of our time.",
+      "comparison": {
+        "match": true
+      }
+    },
+    {
+      "prompt": "The quick brown fox jumps over the lazy dog.",
+      "comparison": {
+        "match": true
+      }
+    }
+  ],
+  "draft_device": "cuda:0",
+  "target_device": "cuda:0",
+  "dtype": "torch.bfloat16"
+}

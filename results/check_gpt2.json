@@ -1,0 +1,21 @@
+{
+  "mode": "gpt2",
+  "complete": true,
+  "rows": [
+    {
+      "prompt": "The capital of France is",
+      "comparison": {
+        "match": true
+      }
+    },
+    {
+      "prompt": "Machine learning models are trained by",
+      "comparison": {
+        "match": true
+      }
+    }
+  ],
+  "draft_device": "cuda:0",
+  "target_device": "cuda:0",
+  "dtype": "torch.float32"
+}

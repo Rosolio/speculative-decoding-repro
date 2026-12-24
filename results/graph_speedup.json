@@ -1,0 +1,566 @@
+{
+  "config": {
+    "draft": "Qwen/Qwen2.5-0.5B",
+    "target": "Qwen/Qwen2.5-1.5B",
+    "gammas": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "max_new_tokens": 128,
+    "temperature": 0.8,
+    "num_prompts": 8,
+    "seed": 0,
+    "repeats": 1,
+    "out": "results/graph_speedup.json"
+  },
+  "device": "NVIDIA GeForce RTX 5060",
+  "dtype": "torch.bfloat16",
+  "torch": "2.11.0+cu128",
+  "capacity": 192,
+  "graph_setup_s": 15.934688400000596,
+  "summary": [
+    {
+      "gamma": 0,
+      "tok_s": 81.23723676935703,
+      "speedup": 1.0,
+      "seconds": 12.605056999997032,
+      "acceptance_mean": null
+    },
+    {
+      "gamma": 1,
+      "tok_s": 97.65058509334047,
+      "speedup": 1.2020421788912277,
+      "seconds": 10.486368300007598,
+      "acceptance_mean": 0.7761281797836295
+    },
+    {
+      "gamma": 2,
+      "tok_s": 98.8133415111065,
+      "speedup": 1.2163552754957718,
+      "seconds": 10.362973099992814,
+      "acceptance_mean": 0.6815496240492632
+    },
+    {
+      "gamma": 3,
+      "tok_s": 97.61830497275615,
+      "speedup": 1.2016448226803564,
+      "seconds": 10.489835899996251,
+      "acceptance_mean": 0.6727446849420419
+    },
+    {
+      "gamma": 4,
+      "tok_s": 93.27554039152106,
+      "speedup": 1.148187014981102,
+      "seconds": 10.978226399995037,
+      "acceptance_mean": 0.6092546868312285
+    },
+    {
+      "gamma": 5,
+      "tok_s": 87.96567764814199,
+      "speedup": 1.082824590623237,
+      "seconds": 11.640903899995465,
+      "acceptance_mean": 0.5405484461486485
+    }
+  ],
+  "per_run": [
+    {
+      "repeat": 0,
+      "prompt": "The capital of France is",
+      "gamma": 0,
+      "seconds": 1.5161050999995496,
+      "stats": null
+    },
+    {
+      "repeat": 0,
+      "prompt": "The capital of France is",
+      "gamma": 1,
+      "seconds": 1.3460850000010396,
+      "stats": {
+        "rounds": 72,
+        "drafted": 72,
+        "accepted": 56
+      }
+    },
+    {
+      "repeat": 0,
+      "prompt": "The capital of France is",
+      "gamma": 2,
+      "seconds": 1.1505094999993162,
+      "stats": {
+        "rounds": 50,
+        "drafted": 99,
+        "accepted": 78
+      }
+    },
+    {
+      "repeat": 0,
+      "prompt": "The capital of France is",
+      "gamma": 3,
+      "seconds": 1.0485370999995212,
+      "stats": {
+        "rounds": 35,
+        "drafted": 105,
+        "accepted": 93
+      }
+    },
+    {
+      "repeat": 0,
+      "prompt": "The capital of France is",
+      "gamma": 4,
+      "seconds": 1.1395965999981854,
+      "stats": {
+        "rounds": 31,
+        "drafted": 121,
+        "accepted": 98
+      }
+    },
+    {
+      "repeat": 0,
+      "prompt": "The capital of France is",
+      "gamma": 5,
+      "seconds": 1.4983231000005617,
+      "stats": {
+        "rounds": 38,
+        "drafted": 187,
+        "accepted": 91
+      }
+    },
+    {
+      "repeat": 0,
+      "prompt": "Once upon a time, in a small village by the sea,",
+      "gamma": 1,
+      "seconds": 1.3894457000023976,
+      "stats": {
+        "rounds": 74,
+        "drafted": 74,
+        "accepted": 55
+      }
+    },
+    {
+      "repeat": 0,
+      "prompt": "Once upon a time, in a small village by the sea,",
+      "gamma": 2,
+      "seconds": 1.31710209999801,
+      "stats": {
+        "rounds": 58,
+        "drafted": 116,
+        "accepted": 70
+      }
+    },
+    {
+      "repeat": 0,
+      "prompt": "Once upon a time, in a small village by the sea,",
+      "gamma": 3,
+      "seconds": 1.4556185000001278,
+      "stats": {
+        "rounds": 47,
+        "drafted": 139,
+        "accepted": 82
+      }
+    },
+    {
+      "repeat": 0,
+      "prompt": "Once upon a time, in a small village by the sea,",
+      "gamma": 4,
+      "seconds": 1.4184268999997585,
+      "stats": {
+        "rounds": 41,
+        "drafted": 164,
+        "accepted": 87
+      }
+    },
+    {
+      "repeat": 0,
+      "prompt": "Once upon a time, in a small village by the sea,",
+      "gamma": 5,
+      "seconds": 1.8466797000000952,
+      "stats": {
+        "rounds": 43,
+        "drafted": 213,
+        "accepted": 86
+      }
+    },
+    {
+      "repeat": 0,
+      "prompt": "Once upon a time, in a small village by the sea,",
+      "gamma": 0,
+      "seconds": 1.5165973999974085,
+      "stats": null
+    },
+    {
+      "repeat": 0,
+      "prompt": "The theory of general relativity describes how",
+      "gamma": 2,
+      "seconds": 1.2255662999996275,
+      "stats": {
+        "rounds": 49,
+        "drafted": 98,
+        "accepted": 80
+      }
+    },
+    {
+      "repeat": 0,
+      "prompt": "The theory of general relativity describes how",
+      "gamma": 3,
+      "seconds": 1.5892424000012397,
+      "stats": {
+        "rounds": 55,
+        "drafted": 165,
+        "accepted": 73
+      }
+    },
+    {
+      "repeat": 0,
+      "prompt": "The theory of general relativity describes how",
+      "gamma": 4,
+      "seconds": 1.6037770000002638,
+      "stats": {
+        "rounds": 43,
+        "drafted": 171,
+        "accepted": 86
+      }
+    },
+    {
+      "repeat": 0,
+      "prompt": "The theory of general relativity describes how",
+      "gamma": 5,
+      "seconds": 1.5921732999995584,
+      "stats": {
+        "rounds": 40,
+        "drafted": 198,
+        "accepted": 89
+      }
+    },
+    {
+      "repeat": 0,
+      "prompt": "The theory of general relativity describes how",
+      "gamma": 0,
+      "seconds": 1.6382450999990397,
+      "stats": null
+    },
+    {
+      "repeat": 0,
+      "prompt": "The theory of general relativity describes how",
+      "gamma": 1,
+      "seconds": 1.2334389000025112,
+      "stats": {
+        "rounds": 73,
+        "drafted": 73,
+        "accepted": 56
+      }
+    },
+    {
+      "repeat": 0,
+      "prompt": "To make a perfect cup of coffee, you should",
+      "gamma": 3,
+      "seconds": 1.46078259999922,
+      "stats": {
+        "rounds": 47,
+        "drafted": 141,
+        "accepted": 82
+      }
+    },
+    {
+      "repeat": 0,
+      "prompt": "To make a perfect cup of coffee, you should",
+      "gamma": 4,
+      "seconds": 1.3911058999983652,
+      "stats": {
+        "rounds": 41,
+        "drafted": 162,
+        "accepted": 88
+      }
+    },
+    {
+      "repeat": 0,
+      "prompt": "To make a perfect cup of coffee, you should",
+      "gamma": 5,
+      "seconds": 1.2826445999999123,
+      "stats": {
+        "rounds": 30,
+        "drafted": 148,
+        "accepted": 99
+      }
+    },
+    {
+      "repeat": 0,
+      "prompt": "To make a perfect cup of coffee, you should",
+      "gamma": 0,
+      "seconds": 1.534807300002285,
+      "stats": null
+    },
+    {
+      "repeat": 0,
+      "prompt": "To make a perfect cup of coffee, you should",
+      "gamma": 1,
+      "seconds": 1.3910364000003028,
+      "stats": {
+        "rounds": 74,
+        "drafted": 74,
+        "accepted": 54
+      }
+    },
+    {
+      "repeat": 0,
+      "prompt": "To make a perfect cup of coffee, you should",
+      "gamma": 2,
+      "seconds": 1.261277000001428,
+      "stats": {
+        "rounds": 53,
+        "drafted": 106,
+        "accepted": 76
+      }
+    },
+    {
+      "repeat": 0,
+      "prompt": "Machine learning models are trained by",
+      "gamma": 4,
+      "seconds": 1.3230758999998216,
+      "stats": {
+        "rounds": 37,
+        "drafted": 148,
+        "accepted": 91
+      }
+    },
+    {
+      "repeat": 0,
+      "prompt": "Machine learning models are trained by",
+      "gamma": 5,
+      "seconds": 1.6659623999985342,
+      "stats": {
+        "rounds": 40,
+        "drafted": 197,
+        "accepted": 89
+      }
+    },
+    {
+      "repeat": 0,
+      "prompt": "Machine learning models are trained by",
+      "gamma": 0,
+      "seconds": 1.5760444000006828,
+      "stats": null
+    },
+    {
+      "repeat": 0,
+      "prompt": "Machine learning models are trained by",
+      "gamma": 1,
+      "seconds": 1.2481886000023223,
+      "stats": {
+        "rounds": 69,
+        "drafted": 69,
+        "accepted": 59
+      }
+    },
+    {
+      "repeat": 0,
+      "prompt": "Machine learning models are trained by",
+      "gamma": 2,
+      "seconds": 1.2560696000000462,
+      "stats": {
+        "rounds": 54,
+        "drafted": 108,
+        "accepted": 75
+      }
+    },
+    {
+      "repeat": 0,
+      "prompt": "Machine learning models are trained by",
+      "gamma": 3,
+      "seconds": 1.4280221000008169,
+      "stats": {
+        "rounds": 46,
+        "drafted": 136,
+        "accepted": 83
+      }
+    },
+    {
+      "repeat": 0,
+      "prompt": "In a surprising discovery, scientists found that",
+      "gamma": 5,
+      "seconds": 1.3548598000015772,
+      "stats": {
+        "rounds": 35,
+        "drafted": 171,
+        "accepted": 94
+      }
+    },
+    {
+      "repeat": 0,
+      "prompt": "In a surprising discovery, scientists found that",
+      "gamma": 0,
+      "seconds": 1.644193299998733,
+      "stats": null
+    },
+    {
+      "repeat": 0,
+      "prompt": "In a surprising discovery, scientists found that",
+      "gamma": 1,
+      "seconds": 1.1819042999995872,
+      "stats": {
+        "rounds": 70,
+        "drafted": 70,
+        "accepted": 58
+      }
+    },
+    {
+      "repeat": 0,
+      "prompt": "In a surprising discovery, scientists found that",
+      "gamma": 2,
+      "seconds": 1.4604335999974865,
+      "stats": {
+        "rounds": 59,
+        "drafted": 117,
+        "accepted": 70
+      }
+    },
+    {
+      "repeat": 0,
+      "prompt": "In a surprising discovery, scientists found that",
+      "gamma": 3,
+      "seconds": 1.2417657999976655,
+      "stats": {
+        "rounds": 44,
+        "drafted": 131,
+        "accepted": 85
+      }
+    },
+    {
+      "repeat": 0,
+      "prompt": "In a surprising discovery, scientists found that",
+      "gamma": 4,
+      "seconds": 1.20946339999864,
+      "stats": {
+        "rounds": 33,
+        "drafted": 130,
+        "accepted": 96
+      }
+    },
+    {
+      "repeat": 0,
+      "prompt": "Climate change is one of the most pressing challenges of our time.",
+      "gamma": 0,
+      "seconds": 1.5605522000005294,
+      "stats": null
+    },
+    {
+      "repeat": 0,
+      "prompt": "Climate change is one of the most pressing challenges of our time.",
+      "gamma": 1,
+      "seconds": 1.3172469999990426,
+      "stats": {
+        "rounds": 72,
+        "drafted": 72,
+        "accepted": 56
+      }
+    },
+    {
+      "repeat": 0,
+      "prompt": "Climate change is one of the most pressing challenges of our time.",
+      "gamma": 2,
+      "seconds": 1.376743799999531,
+      "stats": {
+        "rounds": 57,
+        "drafted": 114,
+        "accepted": 72
+      }
+    },
+    {
+      "repeat": 0,
+      "prompt": "Climate change is one of the most pressing challenges of our time.",
+      "gamma": 3,
+      "seconds": 1.2113460000000487,
+      "stats": {
+        "rounds": 42,
+        "drafted": 124,
+        "accepted": 87
+      }
+    },
+    {
+      "repeat": 0,
+      "prompt": "Climate change is one of the most pressing challenges of our time.",
+      "gamma": 4,
+      "seconds": 1.5037250999994285,
+      "stats": {
+        "rounds": 40,
+        "drafted": 160,
+        "accepted": 89
+      }
+    },
+    {
+      "repeat": 0,
+      "prompt": "Climate change is one of the most pressing challenges of our time.",
+      "gamma": 5,
+      "seconds": 1.2285024999982852,
+      "stats": {
+        "rounds": 32,
+        "drafted": 156,
+        "accepted": 97
+      }
+    },
+    {
+      "repeat": 0,
+      "prompt": "The quick brown fox jumps over the lazy dog.",
+      "gamma": 1,
+      "seconds": 1.3790224000003946,
+      "stats": {
+        "rounds": 74,
+        "drafted": 74,
+        "accepted": 54
+      }
+    },
+    {
+      "repeat": 0,
+      "prompt": "The quick brown fox jumps over the lazy dog.",
+      "gamma": 2,
+      "seconds": 1.315271199997369,
+      "stats": {
+        "rounds": 58,
+        "drafted": 116,
+        "accepted": 70
+      }
+    },
+    {
+      "repeat": 0,
+      "prompt": "The quick brown fox jumps over the lazy dog.",
+      "gamma": 3,
+      "seconds": 1.0545213999976113,
+      "stats": {
+        "rounds": 34,
+        "drafted": 102,
+        "accepted": 94
+      }
+    },
+    {
+      "repeat": 0,
+      "prompt": "The quick brown fox jumps over the lazy dog.",
+      "gamma": 4,
+      "seconds": 1.3890556000005745,
+      "stats": {
+        "rounds": 39,
+        "drafted": 154,
+        "accepted": 89
+      }
+    },
+    {
+      "repeat": 0,
+      "prompt": "The quick brown fox jumps over the lazy dog.",
+      "gamma": 5,
+      "seconds": 1.1717584999969404,
+      "stats": {
+        "rounds": 30,
+        "drafted": 143,
+        "accepted": 99
+      }
+    },
+    {
+      "repeat": 0,
+      "prompt": "The quick brown fox jumps over the lazy dog.",
+      "gamma": 0,
+      "seconds": 1.6185121999988041,
+      "stats": null
+    }
+  ]
+}
