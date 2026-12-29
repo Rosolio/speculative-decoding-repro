@@ -34,6 +34,18 @@ def timed(fn, device):
     return out, time.perf_counter() - t0
 
 
+def _supports_cuda_graphs(pair) -> bool:
+    if pair.device.type != "cuda" or pair.draft_model.device != pair.target_model.device:
+        return False
+    for m in (pair.draft_model, pair.target_model):
+        cfg = m.config
+        if cfg.model_type != "qwen2" or getattr(cfg, "use_sliding_window", False):
+            return False
+        if getattr(cfg, "_attn_implementation", None) != "sdpa":
+            return False
+    return True
+
+
 def measure_cost_ratio(pair, gamma, prompt, n=8):
     """测量 draft 单步前向与 target 验证前向的耗时比 c。"""
     device = pair.device
@@ -60,6 +72,34 @@ def measure_cost_ratio(pair, gamma, prompt, n=8):
     t0 = time.perf_counter()
     for _ in range(n):
         pair.target_model(input_ids=fake, past_key_values=target_cache, use_cache=True)
+    sync(device)
+    t_verify = (time.perf_counter() - t0) / n
+    return t_draft / t_verify
+
+
+@torch.inference_mode()
+def measure_cost_ratio_graph(decoder, target_vocab_size: int, gamma: int, prompt: str, n: int = 16) -> float:
+    """测量 GraphDecoder 下 draft 单步与 target 并行验证的耗时比 c。"""
+    device = decoder.device
+    ids = decoder.tokenizer(prompt, return_tensors="pt").input_ids[0].to(device)
+    if ids.numel() > 1:
+        decoder._prefill(decoder.target, ids[:-1])
+    decoder._prefill(decoder.draft, ids)
+    pos = ids.numel() - 1
+    tok = ids[-1:]
+
+    sync(device)
+    t0 = time.perf_counter()
+    for _ in range(n):
+        decoder.draft(tok, pos)
+    sync(device)
+    t_draft = (time.perf_counter() - t0) / n
+
+    fake = torch.randint(0, target_vocab_size, (1 + gamma,), device=device)
+    sync(device)
+    t0 = time.perf_counter()
+    for _ in range(n):
+        decoder.target(fake, pos)
     sync(device)
     t_verify = (time.perf_counter() - t0) / n
     return t_draft / t_verify
@@ -104,20 +144,43 @@ def main() -> None:
     parser.add_argument("--device", default="auto")
     parser.add_argument("--dtype", default="auto")
     parser.add_argument("--attn", default="sdpa")
+    parser.add_argument("--cuda-graphs", action="store_true",
+                        help="强制使用 CUDA Graphs 后端（兼容条件满足时默认启用）")
+    parser.add_argument("--no-cuda-graphs", action="store_true",
+                        help="禁用 CUDA Graphs，改用动态 KV Cache 引擎做对照")
     parser.add_argument("--out-dir", default="results")
     args = parser.parse_args()
 
     pair = load_pair(args.draft, args.target, args.device, args.dtype, args.attn)
     prompts = PROMPTS[: args.num_prompts]
-    print(f"设备: {pair.device}, 精度: {pair.dtype}")
+    use_graphs = args.cuda_graphs or (not args.no_cuda_graphs and _supports_cuda_graphs(pair))
+    backend = "cuda_graphs" if use_graphs else "dynamic_cache"
+    print(f"设备: {pair.device}, 精度: {pair.dtype}, 后端: {backend}")
     print(f"draft={args.draft}  target={args.target}")
     print(f"温度={args.temperature}  生成长度={args.max_new_tokens}  提示词数={len(prompts)}\n")
 
-    for _ in range(args.warmup):
-        generate_baseline(pair, prompts[0], 8, args.temperature, make_generator(pair.device, 0))
-        generate_speculative(
-            pair, prompts[0], 8, 2, args.temperature, make_generator(pair.device, 0)
+    decoder = None
+    if use_graphs:
+        from specdec.graph import GraphDecoder
+
+        max_prompt_len = max(len(pair.tokenizer.encode(p)) for p in prompts)
+        capacity = max(192, max_prompt_len + args.max_new_tokens, max(args.gammas) + 1)
+        decoder, setup_s = timed(
+            lambda: GraphDecoder(pair, capacity, max(args.gammas)), pair.device
         )
+        print(f"CUDA Graphs 建图耗时 {setup_s:.2f}s (capacity={capacity})\n")
+        gen_device = decoder.device
+        run_base = lambda p, n, g: decoder.baseline(p, n, args.temperature, g)
+        run_spec = lambda p, n, gm, g: decoder.speculative(p, n, gm, args.temperature, g)
+    else:
+        gen_device = pair.device
+        run_base = lambda p, n, g: generate_baseline(pair, p, n, args.temperature, g)
+        run_spec = lambda p, n, gm, g: generate_speculative(pair, p, n, gm, args.temperature, g)
+
+    for _ in range(args.warmup):
+        run_base(prompts[0], 8, make_generator(gen_device, 0))
+        for gm in args.gammas:
+            run_spec(prompts[0], 8, gm, make_generator(gen_device, 0))
     print("预热完成\n")
 
     out_dir = Path(args.out_dir)
@@ -126,13 +189,8 @@ def main() -> None:
     # 每个提示词的基线耗时（与 gamma 无关，只测一次）
     baseline_times = {}
     for prompt in prompts:
-        gen = make_generator(pair.device, args.seed)
-        _, t = timed(
-            lambda: generate_baseline(
-                pair, prompt, args.max_new_tokens, args.temperature, gen
-            ),
-            pair.device,
-        )
+        gen = make_generator(gen_device, args.seed)
+        _, t = timed(lambda: run_base(prompt, args.max_new_tokens, gen), gen_device)
         baseline_times[prompt] = t
     baseline_total = sum(baseline_times.values())
     base_tok_s = len(prompts) * args.max_new_tokens / baseline_total
@@ -142,16 +200,18 @@ def main() -> None:
     summary = []
     for gamma in args.gammas:
         print(f"--- gamma={gamma} ---")
-        cost_ratio = measure_cost_ratio(pair, gamma, prompts[0])
+        if decoder is not None:
+            cost_ratio = measure_cost_ratio_graph(
+                decoder, pair.target_model.config.vocab_size, gamma, prompts[0]
+            )
+        else:
+            cost_ratio = measure_cost_ratio(pair, gamma, prompts[0])
         spec_total = 0.0
         acc_rates = []
         for prompt in prompts:
-            gen = make_generator(pair.device, args.seed)
+            gen = make_generator(gen_device, args.seed)
             (tokens, stats), t = timed(
-                lambda: generate_speculative(
-                    pair, prompt, args.max_new_tokens, gamma, args.temperature, gen
-                ),
-                pair.device,
+                lambda: run_spec(prompt, args.max_new_tokens, gamma, gen), gen_device
             )
             spec_total += t
             acc = stats.acceptance_rate
@@ -198,13 +258,15 @@ def main() -> None:
                     "max_new_tokens": args.max_new_tokens,
                     "device": str(pair.device),
                     "dtype": str(pair.dtype),
+                    "backend": backend,
                 },
                 "per_run": per_run,
                 "summary": summary,
             },
             indent=2,
             ensure_ascii=False,
-        )
+        ),
+        encoding="utf-8",
     )
 
     lines = [
@@ -217,7 +279,7 @@ def main() -> None:
             f"| {s['speculative_tok_s']:.1f} | {s['speedup']:.2f}x | {s['theory_speedup']:.2f}x |"
         )
     table = "\n".join(lines)
-    (out_dir / "speedup.md").write_text(table + "\n")
+    (out_dir / "speedup.md").write_text(table + "\n", encoding="utf-8")
     plot_summary(summary, out_dir / "speedup.png")
 
     print(table)

@@ -40,8 +40,11 @@ python -m experiments.run_equivalence_sampling --trials 300
 python -m experiments.run_speedup --gammas 1 2 3 4 5 --temperature 0.8 --max-new-tokens 128
 ```
 
-实验产物写入 `results/`（`*.json/.md/.png`，不入库）；README 第 5 节按产物填写。
+实验产物写入 `results/`（`.gitignore` 默认忽略中间产物；最终汇总 JSON/PNG 按第 6 节约定提交），README 第 5 节按产物填写。
 CPU/小模型冒烟时可用 `--draft sshleifer/tiny-gpt2 --target sshleifer/tiny-gpt2 --device cpu --dtype float32`。
+默认行为说明：
+- 单卡 CUDA + Qwen2（`--attn sdpa`）下 `demo.py` 与 `run_speedup.py` 自动启用 CUDA Graphs（`--no-cuda-graphs` 可切回普通动态 KV Cache 对照）。
+- `run_equivalence_greedy.py` 与慢测试 `test_greedy_equivalence_real_pair` 默认使用 FP32 并关闭 TF32；8 GB 显存下贪心实验自动将 draft 放在 CPU、target 放在 GPU 以避免 OOM。
 
 ## 4. 代码地图
 
@@ -49,10 +52,12 @@ CPU/小模型冒烟时可用 `--draft sshleifer/tiny-gpt2 --target sshleifer/tin
 |---|---|
 | `specdec/core.py` | 数学核心（纯 Tensor）：接受概率 `min(1,p/q)`、修正分布 `norm(max(0,p−q))`、单轮验证逻辑 |
 | `specdec/engine.py` | 推理引擎：模型加载、`crop_cache` 回滚、`generate_baseline` / `generate_speculative` |
+| `specdec/graph.py` | 单卡 Qwen2 CUDA Graphs 推理后端与静态 KV Cache（`GraphDecoder`） |
 | `specdec/metrics.py` | 期望每轮产出 `(1-α^{γ+1})/(1-α)` 与期望加速比 |
 | `specdec/utils.py` | 设备/精度/Generator/同步工具 |
-| `experiments/` | 三个实验脚本 + 固定提示词 |
-| `tests/` | 数学性质（含 2 万轮统计检验）、缓存回滚、端到端分布卡方检验 |
+| `experiments/` | 贪心无损性、分布卡方检验、加速比测量、`check_fp32.py`、`run_graph_speedup.py` 及固定提示词 |
+| `tests/` | 数学性质（含 2 万轮统计检验）、缓存回滚、图重放与多轮采样、端到端分布卡方检验 |
+| `CORRECTNESS.md` | CUDA Graphs 与动态缓存的精度、缓存回滚、分组重放与分布复核记录 |
 
 ## 5. 核心不变量（修改算法前必读）
 
