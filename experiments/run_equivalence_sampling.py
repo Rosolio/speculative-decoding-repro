@@ -129,7 +129,9 @@ def main() -> None:
 
     out_path = Path(args.out)
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    out_path.write_text(json.dumps(rows, indent=2, ensure_ascii=False))
+    out_path.write_text(
+        json.dumps(rows, indent=2, ensure_ascii=False), encoding="utf-8"
+    )
     print(f"\n结果已保存到 {out_path}")
     if all_pass:
         print("两种解码器的首 token 分布均与 target 分布一致（p > 0.01）。")

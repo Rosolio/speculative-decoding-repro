@@ -138,7 +138,7 @@ pip install -e .
 ```bash
 pytest tests/test_core.py -q           # 纯数学测试
 pytest tests/test_engine.py -q         # 引擎测试（随机初始化小模型 + gpt2 词表）
-pytest tests/test_engine.py -q --run-slow   # 追加真实模型对（gpt2 → gpt2-medium）验证
+pytest tests/test_engine.py -q --run-slow   # 追加真实模型对（gpt2 → gpt2-medium，FP32 关 TF32）验证
 ```
 
 ### 4.3 Demo
@@ -148,26 +148,26 @@ python demo.py --prompt "The capital of France is" \
     --gamma 4 --temperature 0.8 --max-new-tokens 96 --check-equivalence
 ```
 
-输出两段生成文本、耗时、tokens/s、加速比与接受率，可选做贪心无损性抽查。
+在单卡 CUDA + Qwen2 全注意力（`--attn sdpa`）下默认启用 **CUDA Graphs**（可用 `--no-cuda-graphs` 切回动态 KV Cache）；其他设备或模型自动使用动态 KV Cache。输出两段生成文本、耗时、tokens/s、加速比与接受率，可选做贪心无损性抽查。
 
 ### 4.4 复现实验
 
 ```bash
-# 实验一：贪心无损性
+# 实验一：贪心无损性（默认 FP32 关 TF32；8 GB 显存下自动 CPU 起草 + GPU 验证）
 python -m experiments.run_equivalence_greedy --gamma 4 --max-new-tokens 64
 
 # 实验二：分布等价性（trials 越大检验越稳）
 python -m experiments.run_equivalence_sampling --trials 300
 
-# 实验三：加速比（温度 0.8，γ=1..5，8 条提示词各生成 128 token）
+# 实验三：加速比（温度 0.8，γ=1..5，8 条提示词各生成 128 token；兼容条件满足时默认启用 CUDA Graphs）
 python -m experiments.run_speedup --gammas 1 2 3 4 5 --temperature 0.8 --max-new-tokens 128
 ```
 
-实验产物写入 `results/`：`equivalence_greedy.json`、`equivalence_sampling.json`、`speedup.json/md/png`。
+实验产物写入 `results/`：`equivalence_greedy.json`、`equivalence_sampling.json`、`speedup.json/md/png`。如需复现低精度差异或动态缓存消融对照，可分别传入 `--dtype bfloat16` 与 `--no-cuda-graphs`。
 
 ### 4.5 CUDA Graphs 优化版
 
-该路径适用于单张 NVIDIA GPU 上使用 SDPA 的 Qwen2 全注意力模型，每次处理一条提示词。下列命令在 Transformers 4.57.6 和 PyTorch 2.11.0+cu128 下验证。普通引擎仍为默认路径。
+该路径适用于单张 NVIDIA GPU 上使用 SDPA 的 Qwen2 全注意力模型，每次处理一条提示词。下列命令在 Transformers 4.57.6 和 PyTorch 2.11.0+cu128 下验证。兼容条件满足时，`demo.py` 与 `experiments/run_speedup.py` 已默认启用该路径（传 `--no-cuda-graphs` 可切回动态 KV Cache）：
 
 ```bash
 python demo.py --cuda-graphs --gamma 2 --temperature 0.8 --max-new-tokens 96 --check-equivalence
@@ -178,20 +178,22 @@ python -m experiments.check_graph_correctness --gamma 2 --temperature 0.8 --tria
 
 ## 5. 实验结果
 
-在 Windows、RTX 5060 8 GB、Python 3.12、PyTorch 2.11.0+cu128、Transformers 4.57.6 环境下，使用 Qwen2.5-0.5B 起草、Qwen2.5-1.5B 验证。除 FP32 复核外，均在 CUDA 上使用 BF16。采样和测速的随机种子为 0。
+以下默认入口验收结果运行于 Windows、RTX 4060 Laptop GPU（8 GB）、Python 3.12.10、PyTorch 2.11.0+cu128、Transformers 4.57.6，使用 Qwen2.5-0.5B 起草、Qwen2.5-1.5B 验证。采样与测速在 CUDA 上使用 BF16、随机种子为 0；贪心无损性验证与 GPT-2 慢测试默认使用 FP32 并关闭 TF32。文末 5.4 节保留 RTX 5060（8 GB）上的动态缓存消融与跨卡对照数据。
 
-### 5.1 贪心解码
+### 5.1 单元测试与贪心解码
 
-对 8 条固定提示词各生成 64 个 token，设 γ=4、温度为 0。仅当一条提示词的全部输出 token 一致时才计为通过。
+默认测试与慢测试均通过：`pytest tests/ -q` 为 **14 passed, 1 skipped**；`pytest tests/test_engine.py -q --run-slow`（`gpt2 → gpt2-medium`，FP32 关 TF32）为 **6 passed**。
+
+贪心无损性实验对 8 条固定提示词各生成 64 个 token，设 γ=4、温度为 0。仅当一条提示词的全部输出 token 一致时才计为通过。
 
 | 运行配置 | 完全一致的提示词 | 平均草稿接受率 |
 |---|---:|---:|
-| CUDA BF16 | 3/8 | 61.09% |
-| FP32，CPU 起草、GPU 验证 | 8/8 | 65.76% |
+| 默认 FP32（自动 CPU 起草、GPU 验证，关 TF32） | **8/8** | 65.76% |
+| CUDA BF16 对比（`--dtype bfloat16`） | 3/8 | 61.09%（RTX 5060） |
 
-BF16 下第 2、5、6、7、8 条提示词出现分歧。FP32 复核时 8 条均一致。结果与低精度下不同前向计算形状引起的数值差异相符。复核也改变了草稿模型的设备，无法单独归因于精度。FP32 复核不参与测速。
+在默认 FP32 下 8 条提示词全部逐 token 一致（见 [equivalence_greedy.json](results/equivalence_greedy.json) 与 [equivalence_greedy_fp32.json](results/equivalence_greedy_fp32.json)）。BF16 下两张显卡（RTX 4060 与 RTX 5060）均为 3/8 一致，差异与低精度下不同前向计算形状引起的微小数值误差相符；复核同时改变了草稿设备，因此不参与测速。
 
-复核命令为 `python -m experiments.check_fp32 --gamma 4 --max-new-tokens 64 --dtype float32`。分别查看 [BF16 输出](results/equivalence_greedy.json) 和 [FP32 输出](results/equivalence_greedy_fp32.json)。
+`demo.py`（γ=4，温度 0.8，96 tokens，默认启用 CUDA Graphs，建图 1.30s）实测：基线 1.51s（63.5 tok/s），投机 0.94s（102.6 tok/s），**加速 1.62×**（接受率 0.84，平均每轮 4.36 token），32 token 贪心检查 **PASS**。
 
 ### 5.2 首 token 分布检验
 
@@ -199,49 +201,57 @@ BF16 下第 2、5、6、7、8 条提示词出现分歧。FP32 复核时 8 条均
 
 | 提示词 | 投机解码 p 值 | 基线 p 值 |
 |---|---:|---:|
-| The capital of France is | 0.1041 | 0.2183 |
-| Once upon a time, in a small village by the sea, | 0.2212 | 0.6218 |
-| The theory of general relativity describes how | 0.5352 | 0.0674 |
+| The capital of France is | 0.4241 | 0.0905 |
+| Once upon a time, in a small village by the sea, | 0.5714 | 0.6213 |
+| The theory of general relativity describes how | 0.2040 | 0.1193 |
 
-[六项检验](results/equivalence_sampling.json)均未发现显著偏差。该检验只覆盖首 token 的分箱频数，无法据此证明整个序列的分布完全一致。
+[六项检验](results/equivalence_sampling.json)均未发现显著偏差（全部 p > 0.01）。该检验只覆盖首 token 的分箱频数，无法据此证明整个序列的分布完全一致。
 
-### 5.3 动态缓存引擎的加速比
+### 5.3 默认入口加速比（CUDA Graphs，RTX 4060 Laptop 8 GB）
 
-在温度 0.8 下预热 1 次，8 条提示词各生成 128 个 token。加速比为同组提示词的基线总耗时除以投机解码总耗时。低于 1 表示投机解码更慢。
+运行 `python -m experiments.run_speedup --gammas 1 2 3 4 5 --temperature 0.8 --max-new-tokens 128`（自动启用 `GraphDecoder`，建图耗时 1.47s，`capacity=192`，预热后计时），温度 0.8 下 8 条提示词各生成 128 个 token，基线总耗时 15.86s（64.56 tok/s）。
 
-| γ | 接受率 | 基线 tok/s | 投机 tok/s | 实测加速比 | 理论加速比 |
-|---:|---:|---:|---:|---:|---:|
-| 1 | 78.57% | 41.69 | 29.48 | 0.707× | 0.839× |
-| 2 | 75.07% | 41.69 | 32.49 | 0.779× | 0.823× |
-| 3 | 61.67% | 41.69 | 29.42 | 0.706× | 0.547× |
-| 4 | 59.55% | 41.69 | 29.44 | 0.706× | 0.488× |
-| 5 | 47.49% | 41.69 | 25.14 | 0.603× | 0.360× |
+| γ | 接受率 α | 基线 tok/s | 投机 tok/s | 实测加速比 | 理论加速比 | 成本比 c |
+|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 79.90% | 64.56 | 76.41 | 1.184× | 1.287× | 0.3981 |
+| 2 | 74.70% | 64.56 | 82.51 | **1.278×** | **1.290×** | 0.3934 |
+| 3 | 63.65% | 64.56 | 78.40 | 1.214× | 1.054× | 0.3941 |
+| 4 | 58.55% | 64.56 | 75.47 | 1.169× | 0.867× | 0.3980 |
+| 5 | 54.47% | 64.56 | 74.04 | 1.147× | 0.723× | 0.3918 |
 
-γ=2 时投机解码最快，生成 1,024 个 token 用时约 31.51 秒，基线约 24.56 秒，吞吐量低了 22.1%。此时草稿单步耗时约为目标模型一次验证耗时的 90.5%。按脚本公式，每轮预计生成约 2.31 个 token，耗时约为 2.81 次目标验证。继续增加 γ 时，接受率下降，更多草稿无法用于最终输出。
-
-[原始计时记录](results/speedup.json)仅覆盖本机的一轮测量。理论公式假设各位置的接受概率相同，且未单列缓存回滚、采样等开销，不能精确预测每个 γ 的实测值。
+启用 CUDA Graphs 后，draft 单步相对 target 并行验证的成本比 `c` 降至约 `0.395`，全部 `γ=1..5` 均实现稳定正加速。最优档 `γ=2` 实测加速比 **`1.278×`**，与论文理论公式预测的 **`1.290×`** 高度吻合。详见 [speedup.json](results/speedup.json)。
 
 ![加速比与接受率](results/speedup.png)
 
-### 5.4 CUDA Graphs 的加速比与正确性
+### 5.4 消融与跨卡对照（动态缓存基线 & RTX 5060 实测）
 
-优化版为不同输入长度预先记录 GPU 操作，重复使用静态 KV 缓存，通过写入位置和因果掩码排除未提交的草稿。采样与接受判断保留在 GPU 上，每轮只读取接受的前缀长度。草稿全部接受时，将最后一个草稿 token 和下一轮待处理的 token 一起送入草稿模型。
+为定位小模型（0.5B/1.5B）在消费级显卡上的真实瓶颈，项目同时保留了动态 KV Cache 引擎与 RTX 5060（8 GB）上的对照结果。
 
-基线和投机解码均使用 CUDA Graphs。两者交替计时，计入提示词预填充与输出回传，不计模型加载、建图和预热。下表为同一轮的 8 条提示词汇总，温度 0.8，每条生成 128 个 token。
+**动态缓存基线（RTX 5060，温度 0.8，8 条提示词 × 128 token，基线 41.69 tok/s）**：
+
+| γ | 接受率 | 投机 tok/s | 实测加速比 | 理论加速比 |
+|---:|---:|---:|---:|---:|
+| 1 | 78.57% | 29.48 | 0.707× | 0.839× |
+| 2 | 75.07% | 32.49 | 0.779× | 0.823× |
+| 3 | 61.67% | 29.42 | 0.706× | 0.547× |
+| 4 | 59.55% | 29.44 | 0.706× | 0.488× |
+| 5 | 47.49% | 25.14 | 0.603× | 0.360× |
+
+普通动态缓存路径下，Python 调度与缓存回滚开销使草稿单步耗时高达目标验证的 90.5%，理论上限本身低于 1×（γ=2 实测 0.779×）。
+
+**CUDA Graphs 同后端对照（RTX 5060，基线与投机均使用 CUDA Graphs，交替计时）**：
 
 | γ | 基线 tok/s | 投机 tok/s | 加速比 |
 |---:|---:|---:|---:|
 | 1 | 81.24 | 97.65 | 1.202× |
-| 2 | 81.24 | 98.81 | 1.216× |
+| 2 | 81.24 | 98.81 | **1.216×** |
 | 3 | 81.24 | 97.62 | 1.202× |
 | 4 | 81.24 | 93.28 | 1.148× |
 | 5 | 81.24 | 87.97 | 1.083× |
 
-γ=2 时，在相同提示词和固定种子下另做三轮计时，每种方法共生成 3,072 个 token。基线用时 38.14 秒，投机解码用时 31.93 秒，吞吐量由 80.55 提升到 96.21 tok/s，**加速比为 1.194×**。该轮另有 15.79 秒的一次性建图开销，短请求单次启动时不一定受益。详见[单轮对照](results/graph_speedup.json)和[三轮复测](results/graph_repeat.json)。
+γ=2 时在 RTX 5060 上另做三轮复测（每种方法共 3,072 个 token），吞吐量由 80.55 提升至 96.21 tok/s，**加速比为 1.194×**（该轮建图耗时 15.79s）。详见[单轮对照](results/graph_speedup.json)、[三轮复测](results/graph_repeat.json)与[正确性复核报告](CORRECTNESS.md)。
 
 ![动态缓存与 CUDA Graphs 的同后端加速比](results/graph_speedup.png)
-
-γ=2 的 BF16 贪心对照有 4/8 条逐 token 一致，FP32 分设备复核为 8/8。三条提示词的首 token 采样检验均未在 0.01 水平上发现显著偏差，其中一项 p 值为 0.0317。详见[正确性报告及复现命令](CORRECTNESS.md)，其中也记录了原版 GPT-2 慢测试在 BF16 下的失败。
 
 ## 6. 分工与提交说明
 

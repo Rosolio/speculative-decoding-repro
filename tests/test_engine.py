@@ -104,19 +104,26 @@ def test_sampling_path_runs(random_pair):
 
 @pytest.mark.slow
 def test_greedy_equivalence_real_pair():
-    """真实模型对（gpt2 -> gpt2-medium）的贪心无损性验证。"""
-    pair = load_pair(
-        "gpt2",
-        "gpt2-medium",
-        device="auto",
-        dtype="auto",
-        attn="eager",
-    )
-    prompts = ["The capital of France is", "Machine learning models are trained by"]
-    for prompt in prompts:
-        base = generate_baseline(pair, prompt, 32, temperature=0.0)
-        spec, stats = generate_speculative(pair, prompt, 32, gamma=4, temperature=0.0)
-        assert torch.equal(base, spec), f"prompt={prompt!r} 输出不一致"
+    """真实模型对（gpt2 -> gpt2-medium）的贪心无损性验证（FP32，关 TF32 避免半精度舍入分歧）。"""
+    prev_tf32 = torch.backends.cuda.matmul.allow_tf32 if torch.cuda.is_available() else None
+    if prev_tf32 is not None:
+        torch.backends.cuda.matmul.allow_tf32 = False
+    try:
+        pair = load_pair(
+            "gpt2",
+            "gpt2-medium",
+            device="auto",
+            dtype="float32",
+            attn="eager",
+        )
+        prompts = ["The capital of France is", "Machine learning models are trained by"]
+        for prompt in prompts:
+            base = generate_baseline(pair, prompt, 32, temperature=0.0)
+            spec, stats = generate_speculative(pair, prompt, 32, gamma=4, temperature=0.0)
+            assert torch.equal(base, spec), f"prompt={prompt!r} 输出不一致"
+    finally:
+        if prev_tf32 is not None:
+            torch.backends.cuda.matmul.allow_tf32 = prev_tf32
 
 
 def test_first_token_distribution_end_to_end(random_pair):

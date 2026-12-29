@@ -22,6 +22,18 @@ def timed(fn, device):
     return out, time.perf_counter() - t0
 
 
+def _supports_cuda_graphs(pair) -> bool:
+    if pair.device.type != "cuda" or pair.draft_model.device != pair.target_model.device:
+        return False
+    for m in (pair.draft_model, pair.target_model):
+        cfg = m.config
+        if cfg.model_type != "qwen2" or getattr(cfg, "use_sliding_window", False):
+            return False
+        if getattr(cfg, "_attn_implementation", None) != "sdpa":
+            return False
+    return True
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="投机解码演示")
     parser.add_argument("--prompt", default="The capital of France is")
@@ -35,7 +47,9 @@ def main() -> None:
     parser.add_argument("--dtype", default="auto")
     parser.add_argument("--attn", default="sdpa")
     parser.add_argument("--cuda-graphs", action="store_true",
-                        help="Qwen2 单卡推理，使用静态 KV 缓存和 CUDA Graphs")
+                        help="Qwen2 单卡推理，使用静态 KV 缓存和 CUDA Graphs（兼容条件满足时默认启用）")
+    parser.add_argument("--no-cuda-graphs", action="store_true",
+                        help="禁用 CUDA Graphs，强制使用普通动态 KV Cache 引擎")
     parser.add_argument(
         "--check-equivalence",
         action="store_true",
@@ -47,7 +61,8 @@ def main() -> None:
     print(f"设备: {pair.device}, 精度: {pair.dtype}")
     print(f"draft={args.draft}\ntarget={args.target}\n")
 
-    if args.cuda_graphs:
+    use_graphs = args.cuda_graphs or (not args.no_cuda_graphs and _supports_cuda_graphs(pair))
+    if use_graphs:
         from specdec.graph import GraphDecoder
 
         prompt_len = len(pair.tokenizer.encode(args.prompt))
@@ -55,10 +70,11 @@ def main() -> None:
         decoder, setup = timed(lambda: GraphDecoder(pair, capacity, args.gamma), pair.device)
         baseline = decoder.baseline
         speculative = decoder.speculative
-        print(f"建图与初始化耗时 {setup:.2f}s，以下计时不含建图和预热。")
+        print(f"后端: CUDA Graphs（建图与初始化耗时 {setup:.2f}s，以下计时不含建图和预热）")
         baseline(args.prompt, 8, args.temperature, make_generator(pair.device, args.seed))
         speculative(args.prompt, 8, args.gamma, args.temperature, make_generator(pair.device, args.seed))
     else:
+        print("后端: 动态 KV Cache")
         baseline = partial(generate_baseline, pair)
         speculative = partial(generate_speculative, pair)
 
