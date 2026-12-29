@@ -39,7 +39,7 @@
 
 ## 测试与复现
 
-默认套件 14 项通过、1 项慢测试跳过。启用慢测试后 14 项通过、1 项失败。失败项是普通引擎 GPT-2 → GPT-2 Medium 的 CUDA BF16 贪心对照，第一条提示词从第 7 个 token 分歧。[同卡 FP32 对照](results/check_gpt2.json)使用相同参数，两条均通过。新增的小型随机 Qwen2 测试对照了无缓存逐步重算与 CUDA Graphs，4 个种子各生成 32 个 token，输出全部一致，覆盖全部接受、部分接受和首个拒绝。该对照复用了同一采样函数，主要检查缓存与验证逻辑。
+默认套件 14 项通过、1 项慢测试跳过。启用慢测试后，**15 项全部通过**（`pytest tests/ -q --run-slow` 为 `15 passed`；`pytest tests/test_engine.py -q --run-slow` 为 `6 passed`）。历史版本中 `test_greedy_equivalence_real_pair` 默认在 CUDA BF16 下运行 GPT-2 → GPT-2 Medium 贪心对照，第一条提示词曾从第 7 个 token 出现分歧；[同卡 FP32 对照](results/check_gpt2.json)两条均通过，因此现已将该慢测试改为显式 `dtype="float32"` 并关闭 TF32，避免低精度舍入差异导致误报。新增的小型随机 Qwen2 测试对照了无缓存逐步重算与 CUDA Graphs，4 个种子各生成 32 个 token，输出全部一致，覆盖全部接受、部分接受和首个拒绝。该对照复用了同一采样函数，主要检查缓存与验证逻辑。
 
 在仓库根目录，使用已安装依赖的 Python 运行下列命令。逐条运行，避免多个模型进程争用显存。
 

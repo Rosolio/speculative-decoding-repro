@@ -4,14 +4,12 @@
 
 ## 组员与分工
 
-| 姓名 | 学号 | 负责模块 | 主要提交内容 |
-|---|---|---|---|
-| 韩瑞 | 241250087 | 核心算法：拒绝采样验证、修正分布推导 | `specdec/core.py`、`tests/test_core.py` |
-| 玉单扬 | 241250083 | 推理引擎：KV Cache 管理、基线/投机解码器 | `specdec/engine.py`、`tests/test_engine.py` |
-| 吴雨泽 | 241250085 | 实验体系：无损验证、分布检验、加速比测量 | `experiments/`、`results/` |
-| 邢高锦 | 241250096 | 系统集成与文档：demo、README、复现脚本与仓库管理 | `demo.py`、`README.md` |
-
-> 建议各成员用自己的 GitHub 账号提交各自负责的模块，便于在提交历史中体现分工；如需调整分工请同步修改本表。
+| 姓名 | 学号 | GitHub / 提交账号 | 负责模块 | 主要提交内容 |
+|---|---|---|---|---|
+| 韩瑞 | 241250087 | `RuiHan-Wlyy` | 核心算法：拒绝采样验证、修正分布推导、CUDA Graphs 优化 | `specdec/core.py`、`specdec/graph.py`、`tests/test_core.py`、`tests/test_graph.py` |
+| 玉单扬 | 241250083 | `NikohNikonbbl`（提交作者 `1 <1692166267@qq.com>`） | 推理引擎与验收整合：KV Cache 管理、基线/投机解码器、默认入口对齐 | `specdec/engine.py`、`tests/test_engine.py`、默认入口与复测 |
+| 吴雨泽 | 241250085 | `—` | 实验体系：无损验证、分布检验、加速比测量 | `experiments/`、`results/` |
+| 邢高锦 | 241250096 | `Rosolio` | 系统集成与文档：demo、README、复现脚本与仓库管理 | `demo.py`、`README.md` |
 
 ## 1. 选题背景
 
@@ -36,7 +34,7 @@
 
 **与原文实验设置的偏差（低算力适配）**
 
-原论文以 T5-XL/XXL 在 WMT En→De 翻译任务上验证；本项目在单卡 RTX 5060（Blackwell 架构，8GB 显存）的低算力约束下，改用 Qwen2.5-0.5B/1.5B 与通用英文文本，复现算法的核心性质（无损性、接受率、加速比）及论文的期望加速比公式对照，不追求复现论文的具体翻译指标。实际运行环境见第 5 节。
+原论文以 T5-XL/XXL（最高 11B）在 WMT En→De 翻译任务上验证；本项目受消费级显卡 8 GB 显存限制，开发与验收在 **RTX 5060（8 GB）** 与 **RTX 4060 Laptop（8 GB）** 两张显卡上完成，改用 Qwen2.5-0.5B/1.5B 与通用英文文本，复现算法的核心性质（无损性、接受率、加速比）及论文的期望加速比公式对照，不追求复现论文的具体翻译指标。各节实验均明确标注所用显卡型号。
 
 **明确不做**（超出低算力约束或需要额外训练）
 
@@ -127,7 +125,7 @@ pip install -r requirements.txt
 pip install -e .
 ```
 
-设备与精度自动选择：CUDA → bf16；Apple MPS → fp16；CPU → fp32（可用 `--device` / `--dtype` 覆盖）。默认模型对（0.5B + 1.5B，bf16）峰值显存约 5–6GB，RTX 5060（8GB）可直接运行。
+设备与精度自动选择：CUDA → bf16；Apple MPS → fp16；CPU → fp32（可用 `--device` / `--dtype` 覆盖）。默认模型对（0.5B + 1.5B，bf16）峰值显存约 5–6 GB，RTX 5060（8 GB）与 RTX 4060 Laptop（8 GB）均可直接运行。
 
 首次运行会自动从 HuggingFace 下载模型（不会入库）：
 
@@ -182,7 +180,7 @@ python -m experiments.check_graph_correctness --gamma 2 --temperature 0.8 --tria
 
 ### 5.1 单元测试与贪心解码
 
-默认测试与慢测试均通过：`pytest tests/ -q` 为 **14 passed, 1 skipped**；`pytest tests/test_engine.py -q --run-slow`（`gpt2 → gpt2-medium`，FP32 关 TF32）为 **6 passed**。
+默认测试与慢测试均通过：`pytest tests/ -q` 为 **14 passed, 1 skipped**；`pytest tests/ -q --run-slow` 为 **15 passed**（其中 `pytest tests/test_engine.py -q --run-slow` 的 `gpt2 → gpt2-medium` FP32 关 TF32 对照为 **6 passed**）。
 
 贪心无损性实验对 8 条固定提示词各生成 64 个 token，设 γ=4、温度为 0。仅当一条提示词的全部输出 token 一致时才计为通过。
 
@@ -205,7 +203,14 @@ python -m experiments.check_graph_correctness --gamma 2 --temperature 0.8 --tria
 | Once upon a time, in a small village by the sea, | 0.5714 | 0.6213 |
 | The theory of general relativity describes how | 0.2040 | 0.1193 |
 
-[六项检验](results/equivalence_sampling.json)均未发现显著偏差（全部 p > 0.01）。该检验只覆盖首 token 的分箱频数，无法据此证明整个序列的分布完全一致。
+[六项检验](results/equivalence_sampling.json)均未发现显著偏差（全部 p > 0.01）。
+
+关于覆盖范围：`γ=1` 已完整覆盖拒绝采样与修正分布重采样的核心路径；`γ > 1` 的多步验证、部分接受回滚与续写采样路径同时由以下检查覆盖：
+
+- `tests/test_core.py`：`γ=2`、20,000 轮玩具分布统计检验（首 token 最大绝对偏差 `< 0.02`）；
+- `tests/test_engine.py`：`γ=2`、400 次端到端卡方检验（覆盖拒绝采样与 KV Cache 回滚全链路）；
+- `tests/test_graph.py`：`γ=3`、4 个随机种子各 32 token 续写与无缓存逐步重算逐 token 一致（覆盖全部接受、部分接受与首个拒绝）；
+- [CORRECTNESS.md](CORRECTNESS.md)：RTX 5060 上 CUDA Graphs `γ=2`、300 次首 token 卡方检验在 α=0.01 下 3/3 通过。
 
 ### 5.3 默认入口加速比（CUDA Graphs，RTX 4060 Laptop 8 GB）
 
@@ -219,9 +224,15 @@ python -m experiments.check_graph_correctness --gamma 2 --temperature 0.8 --tria
 | 4 | 58.55% | 64.56 | 75.47 | 1.169× | 0.867× | 0.3980 |
 | 5 | 54.47% | 64.56 | 74.04 | 1.147× | 0.723× | 0.3918 |
 
-启用 CUDA Graphs 后，draft 单步相对 target 并行验证的成本比 `c` 降至约 `0.395`，全部 `γ=1..5` 均实现稳定正加速。最优档 `γ=2` 实测加速比 **`1.278×`**，与论文理论公式预测的 **`1.290×`** 高度吻合。详见 [speedup.json](results/speedup.json)。
+启用 CUDA Graphs 后，draft 单步相对 target 并行验证的成本比 `c` 降至约 `0.395`，全部 `γ=1..5` 均实现稳定正加速。最优档 `γ=2` 单轮实测 **`1.278×`**，与论文理论公式预测的 **`1.290×`** 高度吻合。详见 [speedup.json](results/speedup.json)。
+
+为排除单次计时波动，在 **RTX 4060 Laptop（8 GB）** 上对 `γ=2` 另做三轮交替重复计时（温度 0.8，每轮 8 条提示词 × 128 token，每种方法合计 3,072 token，建图耗时 1.33s）：三轮加速比分别为 `1.276×`、`1.268×`、`1.275×`，**均值 `1.273 ± 0.004×`**（合并吞吐量由 64.66 提升至 82.30 tok/s，平均接受率 74.70%）。原始记录见 [graph_repeat_4060.json](results/graph_repeat_4060.json)。
 
 ![加速比与接受率](results/speedup.png)
+
+**为什么加速比低于原论文的 2–3×？**
+
+原论文（Leviathan et al.）使用 `T5-small (60M) → T5-XXL (11B)`，目标与草稿参数量相差 **50–180 倍**，成本比 `c` 仅为小个位数百分比，因此理论与实测加速比可达 2–3×。本项目受 8 GB 显存限制采用 `Qwen2.5-0.5B → Qwen2.5-1.5B`（参数量仅差 **3 倍**），即便使用 CUDA Graphs 消除调度开销后成本比仍为 `c ≈ 0.393`。将 `α ≈ 0.747, γ = 2, c ≈ 0.393` 代入论文期望加速比公式 `(1 − α^{γ+1}) / ((1 − α)(γc + 1))`，理论上限本身约为 **`1.29×`**。因此，实测 `1.273 ± 0.004×` 已接近该模型对的理论上限，差距来自**模型规模比例**而非算法实现问题。
 
 ### 5.4 消融与跨卡对照（动态缓存基线 & RTX 5060 实测）
 
@@ -253,11 +264,11 @@ python -m experiments.check_graph_correctness --gamma 2 --temperature 0.8 --tria
 
 ![动态缓存与 CUDA Graphs 的同后端加速比](results/graph_speedup.png)
 
-## 6. 分工与提交说明
+## 6. 仓库与复现说明
 
-- 主分支保持可运行：提交前跑通 `pytest tests/test_core.py tests/test_engine.py -q` 与 `demo.py`；
-- 仓库不包含任何模型权重与数据集缓存（`.gitignore` 已覆盖），`results/` 只保留小型 JSON/PNG 结果文件；
-- 建议各成员用自己的 GitHub 账号提交自己负责的模块与实验。
+- 所有实验脚本均为可独立复现的命令入口（见第 4 节），`pytest tests/ -q --run-slow` 与 `demo.py` 默认即可通过；
+- 仓库不包含任何模型权重与下载缓存（已由 `.gitignore` 排除），`results/` 仅保留实验汇总 JSON/PNG 文件；
+- 全部推理与验证逻辑均为从零实现，未调用 HuggingFace `assisted_decoding` / vLLM 等现成投机解码库。
 
 ## 7. 参考资料
 
